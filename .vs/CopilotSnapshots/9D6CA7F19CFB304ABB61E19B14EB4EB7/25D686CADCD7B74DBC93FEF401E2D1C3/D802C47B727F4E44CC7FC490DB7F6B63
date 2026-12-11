@@ -1,0 +1,262 @@
+﻿using System;
+using System.Drawing;
+using System.Runtime.CompilerServices;
+using System.Windows.Forms;
+
+namespace test1
+{
+    internal static class UiStyleHelper
+    {
+        public static readonly Color BrandBlue = Color.FromArgb(28, 61, 115);
+        public static readonly Color HeaderText = Color.White;
+        public static readonly Color SelectionBack = Color.FromArgb(200, 220, 248);
+        public static readonly Color AltRowBack = Color.FromArgb(248, 250, 252);
+        public static readonly Color GridLineColor = Color.FromArgb(229, 231, 235);
+        public static readonly Color CardBorderColor = Color.FromArgb(209, 213, 219);
+
+        private static readonly ConditionalWeakTable<Control, ThemeSnapshot> themeSnapshots = new ConditionalWeakTable<Control, ThemeSnapshot>();
+        public static bool IsDarkModeEnabled { get; private set; }
+
+        private sealed class ThemeSnapshot
+        {
+            public Color BackColor { get; }
+            public Color ForeColor { get; }
+            public bool UseVisualStyleBackColor { get; }
+            public Color GridColor { get; }
+            public Color GridBackgroundColor { get; }
+            public bool EnableHeadersVisualStyles { get; }
+            public DataGridViewCellStyle GridDefaultStyle { get; }
+            public DataGridViewCellStyle GridAlternatingStyle { get; }
+            public DataGridViewCellStyle GridHeaderStyle { get; }
+
+            public ThemeSnapshot(Control control)
+            {
+                BackColor = control.BackColor;
+                ForeColor = control.ForeColor;
+                UseVisualStyleBackColor = control is Button button && button.UseVisualStyleBackColor;
+
+                if (control is DataGridView grid)
+                {
+                    GridColor = grid.GridColor;
+                    GridBackgroundColor = grid.BackgroundColor;
+                    EnableHeadersVisualStyles = grid.EnableHeadersVisualStyles;
+                    GridDefaultStyle = grid.DefaultCellStyle.Clone();
+                    GridAlternatingStyle = grid.AlternatingRowsDefaultCellStyle.Clone();
+                    GridHeaderStyle = grid.ColumnHeadersDefaultCellStyle.Clone();
+                }
+            }
+
+            public void Restore(Control control)
+            {
+                control.BackColor = BackColor;
+                control.ForeColor = ForeColor;
+                if (control is Button button)
+                    button.UseVisualStyleBackColor = UseVisualStyleBackColor;
+
+                if (control is DataGridView grid)
+                {
+                    grid.GridColor = GridColor;
+                    grid.BackgroundColor = GridBackgroundColor;
+                    grid.EnableHeadersVisualStyles = EnableHeadersVisualStyles;
+                    grid.DefaultCellStyle = GridDefaultStyle.Clone();
+                    grid.AlternatingRowsDefaultCellStyle = GridAlternatingStyle.Clone();
+                    grid.ColumnHeadersDefaultCellStyle = GridHeaderStyle.Clone();
+                }
+            }
+        }
+
+        /// <summary>
+        /// Applies the standard blue column header and hides the empty left row-header column.
+        /// </summary>
+        public static void StyleDataGridView(DataGridView grid, bool useAlternatingRows = true)
+        {
+            if (grid == null) return;
+
+            grid.RowHeadersVisible = false;
+            grid.EnableHeadersVisualStyles = false;
+            grid.BackgroundColor = Color.White;
+            grid.GridColor = GridLineColor;
+            grid.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
+            grid.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.Single;
+            grid.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
+            grid.ColumnHeadersHeight = 34;
+
+            grid.ColumnHeadersDefaultCellStyle = new DataGridViewCellStyle
+            {
+                Alignment = DataGridViewContentAlignment.MiddleLeft,
+                BackColor = BrandBlue,
+                ForeColor = HeaderText,
+                Font = new Font("Segoe UI", 9F, FontStyle.Bold),
+                SelectionBackColor = BrandBlue,
+                SelectionForeColor = HeaderText,
+                Padding = new Padding(6, 0, 6, 0),
+                WrapMode = DataGridViewTriState.True
+            };
+
+            grid.DefaultCellStyle = new DataGridViewCellStyle
+            {
+                Alignment = DataGridViewContentAlignment.MiddleLeft,
+                BackColor = Color.White,
+                ForeColor = Color.FromArgb(30, 41, 59),
+                Font = new Font("Segoe UI", 9F, FontStyle.Regular),
+                SelectionBackColor = SelectionBack,
+                SelectionForeColor = Color.Black,
+                Padding = new Padding(6, 2, 6, 2)
+            };
+
+            grid.AlternatingRowsDefaultCellStyle = new DataGridViewCellStyle
+            {
+                BackColor = useAlternatingRows ? AltRowBack : Color.White,
+                ForeColor = Color.FromArgb(30, 41, 59),
+                SelectionBackColor = SelectionBack,
+                SelectionForeColor = Color.Black
+            };
+
+            grid.RowTemplate.Height = 28;
+        }
+
+        /// <summary>
+        /// Recursively styles every DataGridView inside a root control container.
+        /// </summary>
+        public static void StyleAllDataGridViews(Control root, bool useAlternatingRows = true)
+        {
+            if (root == null) return;
+
+            if (root is DataGridView dgv)
+            {
+                StyleDataGridView(dgv, useAlternatingRows);
+            }
+
+            foreach (Control child in root.Controls)
+            {
+                StyleAllDataGridViews(child, useAlternatingRows);
+            }
+        }
+
+        public static void ApplyTheme(Control root, bool darkMode)
+        {
+            if (root == null) return;
+
+            IsDarkModeEnabled = darkMode;
+            ApplyThemeToControl(root, darkMode);
+        }
+
+        private static void ApplyThemeToControl(Control control, bool darkMode)
+        {
+            if (!themeSnapshots.TryGetValue(control, out ThemeSnapshot snapshot))
+            {
+                snapshot = new ThemeSnapshot(control);
+                themeSnapshots.Add(control, snapshot);
+            }
+
+            if (!darkMode)
+            {
+                snapshot.Restore(control);
+            }
+            else if (control is DataGridView grid)
+            {
+                ApplyDarkGridTheme(grid);
+            }
+            else
+            {
+                Color surface = Color.FromArgb(48, 56, 67);
+                Color input = Color.FromArgb(59, 68, 80);
+                Color text = Color.FromArgb(232, 237, 244);
+                Color accent = Color.FromArgb(153, 190, 245);
+
+                if (control is Form && IsLightColor(snapshot.BackColor))
+                    control.BackColor = Color.FromArgb(35, 41, 50);
+                else if (IsSurfaceContainer(control) && IsLightColor(snapshot.BackColor))
+                    control.BackColor = surface;
+                else if (IsInputControl(control))
+                    control.BackColor = input;
+                else if (control is Button button && IsLightColor(snapshot.BackColor))
+                {
+                    button.BackColor = surface;
+                    button.UseVisualStyleBackColor = false;
+                }
+
+                if (ShouldLightenText(snapshot.ForeColor))
+                    control.ForeColor = snapshot.ForeColor.ToArgb() == BrandBlue.ToArgb() ? accent : text;
+
+                if (control is Button themedButton && IsLightColor(snapshot.BackColor) && ShouldLightenText(snapshot.ForeColor))
+                    themedButton.ForeColor = text;
+            }
+
+            foreach (Control child in control.Controls)
+                ApplyThemeToControl(child, darkMode);
+        }
+
+        private static bool IsInputControl(Control control)
+        {
+            return control is TextBoxBase || control is ComboBox || control is NumericUpDown ||
+                   control is DateTimePicker || control is ListBox || control is CheckedListBox;
+        }
+
+        private static bool IsSurfaceContainer(Control control)
+        {
+            return control is Panel || control is GroupBox || control is TabPage || control is TabControl ||
+                   control is TableLayoutPanel || control is FlowLayoutPanel || control is SplitContainer || control is UserControl;
+        }
+
+        private static bool IsLightColor(Color color)
+        {
+            if (color.IsEmpty || color.A < 255) return false;
+            double luminance = (0.2126 * color.R + 0.7152 * color.G + 0.0722 * color.B) / 255.0;
+            return luminance > 0.62;
+        }
+
+        private static bool ShouldLightenText(Color color)
+        {
+            if (color.IsEmpty || color.A < 255) return false;
+            if (color.ToArgb() == BrandBlue.ToArgb()) return true;
+
+            int max = Math.Max(color.R, Math.Max(color.G, color.B));
+            int min = Math.Min(color.R, Math.Min(color.G, color.B));
+            double luminance = (0.2126 * color.R + 0.7152 * color.G + 0.0722 * color.B) / 255.0;
+            return color.ToArgb() == SystemColors.ControlText.ToArgb() ||
+                   color.ToArgb() == Color.Black.ToArgb() ||
+                   (luminance < 0.32 && max - min < 55);
+        }
+
+        private static void ApplyDarkGridTheme(DataGridView grid)
+        {
+            Color surface = Color.FromArgb(48, 56, 67);
+            Color alternate = Color.FromArgb(56, 65, 77);
+            Color text = Color.FromArgb(232, 237, 244);
+            Color selection = Color.FromArgb(72, 92, 118);
+
+            grid.EnableHeadersVisualStyles = false;
+            grid.BackgroundColor = Color.FromArgb(35, 41, 50);
+            grid.GridColor = Color.FromArgb(78, 88, 102);
+            grid.ColumnHeadersDefaultCellStyle.BackColor = BrandBlue;
+            grid.ColumnHeadersDefaultCellStyle.ForeColor = Color.White;
+            grid.ColumnHeadersDefaultCellStyle.SelectionBackColor = BrandBlue;
+            grid.ColumnHeadersDefaultCellStyle.SelectionForeColor = Color.White;
+            grid.DefaultCellStyle.BackColor = surface;
+            grid.DefaultCellStyle.ForeColor = text;
+            grid.DefaultCellStyle.SelectionBackColor = selection;
+            grid.DefaultCellStyle.SelectionForeColor = Color.White;
+            grid.AlternatingRowsDefaultCellStyle.BackColor = alternate;
+            grid.AlternatingRowsDefaultCellStyle.ForeColor = text;
+            grid.AlternatingRowsDefaultCellStyle.SelectionBackColor = selection;
+            grid.AlternatingRowsDefaultCellStyle.SelectionForeColor = Color.White;
+        }
+
+        /// <summary>
+        /// Attaches a crisp 1px border paint handler to a card panel so inner header labels never break the border.
+        /// </summary>
+        public static void ApplyCardBorder(Panel panel, Color? borderColor = null)
+        {
+            if (panel == null) return;
+            Color color = borderColor ?? CardBorderColor;
+            panel.Paint += (s, e) =>
+            {
+                using (Pen pen = new Pen(color, 1))
+                {
+                    e.Graphics.DrawRectangle(pen, 0, 0, panel.Width - 1, panel.Height - 1);
+                }
+            };
+        }
+    }
+}

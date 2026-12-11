@@ -63,3 +63,34 @@ C:\Users\Rren Ryzene\Saved Games\skulcode\test1\git1-main\test1\final2\obj\Debug
 C:\Users\Rren Ryzene\Saved Games\skulcode\test1\git1-main\test1\final2\obj\Debug\final2.exe
 C:\Users\Rren Ryzene\Saved Games\skulcode\test1\git1-main\test1\final2\obj\Debug\final2.pdb
 C:\Users\Rren Ryzene\Saved Games\skulcode\test1\git1-main\test1\final2\obj\Debug\final2.exe.config
+D:\codeshi\git\git1\finalOne\final2\bin\Debug\final2.exe.config
+D:\codeshi\git\git1\finalOne\final2\bin\Debug\final2.exe
+D:\codeshi\git\git1\finalOne\final2\bin\Debug\final2.pdb
+D:\codeshi\git\git1\finalOne\final2\obj\Debug\final2.csproj.AssemblyReference.cache
+D:\codeshi\git\git1\finalOne\final2\obj\Debug\test1.FormCustomers.resources
+D:\codeshi\git\git1\finalOne\final2\obj\Debug\test1.FormFullSale.resources
+D:\codeshi\git\git1\finalOne\final2\obj\Debug\test1.FormInstallations.resources
+D:\codeshi\git\git1\finalOne\final2\obj\Debug\test1.FormInventory.resources
+D:\codeshi\git\git1\finalOne\final2\obj\Debug\test1.FormLogin.resources
+D:\codeshi\git\git1\finalOne\final2\obj\Debug\test1.FormMain.resources
+D:\codeshi\git\git1\finalOne\final2\obj\Debug\test1.FormMasterData.resources
+D:\codeshi\git\git1\finalOne\final2\obj\Debug\test1.FormNewSale.resources
+D:\codeshi\git\git1\finalOne\final2\obj\Debug\test1.FormPaymentLog.resources
+D:\codeshi\git\git1\finalOne\final2\obj\Debug\test1.FormPaymentTracker.resources
+D:\codeshi\git\git1\finalOne\final2\obj\Debug\test1.FormPurchaseOrders.resources
+D:\codeshi\git\git1\finalOne\final2\obj\Debug\test1.FormUsers.resources
+D:\codeshi\git\git1\finalOne\final2\obj\Debug\final2.Properties.Resources.resources
+D:\codeshi\git\git1\finalOne\final2\obj\Debug\final2.csproj.GenerateResource.cache
+D:\codeshi\git\git1\finalOne\final2\obj\Debug\final2.csproj.CoreCompileInputs.cache
+D:\codeshi\git\git1\finalOne\final2\obj\Debug\final2.exe
+D:\codeshi\git\git1\finalOne\final2\obj\Debug\final2.pdb
+C:\Users\blink\.gemini\antigravity\brain\ea56e22a-a6a9-4227-8fbd-23bd899131c1\scratch\verify_bin\final2.exe.config
+C:\Users\blink\.gemini\antigravity\brain\ea56e22a-a6a9-4227-8fbd-23bd899131c1\scratch\verify_bin\final2.exe
+C:\Users\blink\.gemini\antigravity\brain\ea56e22a-a6a9-4227-8fbd-23bd899131c1\scratch\verify_bin\final2.pdb
+C:\Users\blink\AppData\Local\Microsoft\VisualStudio\CopilotCli\session-state\build-check\final2.exe.config
+C:\Users\blink\AppData\Local\Microsoft\VisualStudio\CopilotCli\session-state\build-check\final2.exe
+C:\Users\blink\AppData\Local\Microsoft\VisualStudio\CopilotCli\session-state\build-check\final2.pdb
+D:\codeshi\git\git1\finalOne\final2\obj\Debug\test1.FormDelinquencyManagement.resources
+C:\Users\blink\AppData\Local\Microsoft\VisualStudio\CopilotCli\session-state\files\build-check\final2.exe.config
+C:\Users\blink\AppData\Local\Microsoft\VisualStudio\CopilotCli\session-state\files\build-check\final2.exe
+C:\Users\blink\AppData\Local\Microsoft\VisualStudio\CopilotCli\session-state\files\build-check\final2.pdb

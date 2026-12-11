@@ -1,4 +1,4 @@
-﻿namespace test1
+namespace test1
 {
     partial class FormPaymentTracker
     {
@@ -18,6 +18,7 @@
         private void InitializeComponent()
         {
             this.pnlTop = new System.Windows.Forms.Panel();
+            this.btnViewCustomerId = new System.Windows.Forms.Button();
             this.cmbStatusFilter = new System.Windows.Forms.ComboBox();
             this.lblStatusFilter = new System.Windows.Forms.Label();
             this.btnSearch = new System.Windows.Forms.Button();
@@ -47,13 +48,13 @@
             this.colMonth = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colDueDate = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colAmountDue = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colPenaltyAmount = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colAmountPaid = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colDatePaid = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colStatus = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colRemarks = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.pnlActions = new System.Windows.Forms.Panel();
             this.btnPrintReceipt = new System.Windows.Forms.Button();
-            this.btnExtendDueDate = new System.Windows.Forms.Button();
             this.btnPayFullSettlement = new System.Windows.Forms.Button();
             this.btnRecordPayment = new System.Windows.Forms.Button();
             this.txtReceiptRef = new System.Windows.Forms.TextBox();
@@ -73,6 +74,7 @@
             // 
             // pnlTop
             // 
+            this.pnlTop.Controls.Add(this.btnViewCustomerId);
             this.pnlTop.Controls.Add(this.cmbStatusFilter);
             this.pnlTop.Controls.Add(this.lblStatusFilter);
             this.pnlTop.Controls.Add(this.btnSearch);
@@ -83,6 +85,21 @@
             this.pnlTop.Name = "pnlTop";
             this.pnlTop.Size = new System.Drawing.Size(984, 70);
             this.pnlTop.TabIndex = 0;
+            // 
+            // btnViewCustomerId
+            // 
+            this.btnViewCustomerId.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(28)))), ((int)(((byte)(61)))), ((int)(((byte)(115)))));
+            this.btnViewCustomerId.FlatAppearance.BorderSize = 0;
+            this.btnViewCustomerId.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnViewCustomerId.Font = new System.Drawing.Font("Segoe UI Semibold", 8.75F, System.Drawing.FontStyle.Bold);
+            this.btnViewCustomerId.ForeColor = System.Drawing.Color.White;
+            this.btnViewCustomerId.Location = new System.Drawing.Point(685, 35);
+            this.btnViewCustomerId.Name = "btnViewCustomerId";
+            this.btnViewCustomerId.Size = new System.Drawing.Size(165, 29);
+            this.btnViewCustomerId.TabIndex = 6;
+            this.btnViewCustomerId.Text = "🪪 View Customer ID";
+            this.btnViewCustomerId.UseVisualStyleBackColor = false;
+            this.btnViewCustomerId.Click += new System.EventHandler(this.btnViewCustomerId_Click);
             // 
             // cmbStatusFilter
             // 
@@ -350,6 +367,7 @@
             this.colMonth,
             this.colDueDate,
             this.colAmountDue,
+            this.colPenaltyAmount,
             this.colAmountPaid,
             this.colDatePaid,
             this.colStatus,
@@ -384,6 +402,13 @@
             this.colAmountDue.Name = "colAmountDue";
             this.colAmountDue.ReadOnly = true;
             // 
+            // colPenaltyAmount
+            // 
+            this.colPenaltyAmount.FillWeight = 65F;
+            this.colPenaltyAmount.HeaderText = "Penalty";
+            this.colPenaltyAmount.Name = "colPenaltyAmount";
+            this.colPenaltyAmount.ReadOnly = true;
+            // 
             // colAmountPaid
             // 
             this.colAmountPaid.FillWeight = 75F;
@@ -414,7 +439,6 @@
             // pnlActions
             // 
             this.pnlActions.Controls.Add(this.btnPrintReceipt);
-            this.pnlActions.Controls.Add(this.btnExtendDueDate);
             this.pnlActions.Controls.Add(this.btnPayFullSettlement);
             this.pnlActions.Controls.Add(this.btnRecordPayment);
             this.pnlActions.Controls.Add(this.txtReceiptRef);
@@ -432,24 +456,13 @@
             // btnPrintReceipt
             // 
             this.btnPrintReceipt.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnPrintReceipt.Location = new System.Drawing.Point(825, 48);
+            this.btnPrintReceipt.Location = new System.Drawing.Point(540, 48);
             this.btnPrintReceipt.Name = "btnPrintReceipt";
             this.btnPrintReceipt.Size = new System.Drawing.Size(147, 34);
             this.btnPrintReceipt.TabIndex = 9;
             this.btnPrintReceipt.Text = "🖨️ Print Receipt / SOA";
             this.btnPrintReceipt.UseVisualStyleBackColor = true;
             this.btnPrintReceipt.Click += new System.EventHandler(this.btnPrintReceipt_Click);
-            // 
-            // btnExtendDueDate
-            // 
-            this.btnExtendDueDate.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnExtendDueDate.Location = new System.Drawing.Point(540, 48);
-            this.btnExtendDueDate.Name = "btnExtendDueDate";
-            this.btnExtendDueDate.Size = new System.Drawing.Size(185, 34);
-            this.btnExtendDueDate.TabIndex = 8;
-            this.btnExtendDueDate.Text = "⏱️ Extend / Delay Due Date";
-            this.btnExtendDueDate.UseVisualStyleBackColor = true;
-            this.btnExtendDueDate.Click += new System.EventHandler(this.btnExtendDueDate_Click);
             // 
             // btnPayFullSettlement
             // 
@@ -602,6 +615,7 @@
         private System.Windows.Forms.DataGridViewTextBoxColumn colMonth;
         private System.Windows.Forms.DataGridViewTextBoxColumn colDueDate;
         private System.Windows.Forms.DataGridViewTextBoxColumn colAmountDue;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colPenaltyAmount;
         private System.Windows.Forms.DataGridViewTextBoxColumn colAmountPaid;
         private System.Windows.Forms.DataGridViewTextBoxColumn colDatePaid;
         private System.Windows.Forms.DataGridViewTextBoxColumn colStatus;
@@ -615,7 +629,7 @@
         private System.Windows.Forms.TextBox txtReceiptRef;
         private System.Windows.Forms.Button btnRecordPayment;
         private System.Windows.Forms.Button btnPayFullSettlement;
-        private System.Windows.Forms.Button btnExtendDueDate;
         private System.Windows.Forms.Button btnPrintReceipt;
+        private System.Windows.Forms.Button btnViewCustomerId;
     }
 }

@@ -54,11 +54,6 @@ namespace test1
                                 UserSession.Username = reader["Username"].ToString();
                                 UserSession.FullName = reader["FullName"].ToString();
                                 UserSession.Role = reader["Role"].ToString();
-
-                                FormMain main = new FormMain();
-                                main.FormClosed += (s, args) => this.Close();
-                                this.Hide();
-                                main.Show();
                             }
                             else
                             {
@@ -66,9 +61,16 @@ namespace test1
                                 lblError.Visible = true;
                                 txtPassword.Clear();
                                 txtPassword.Focus();
+                                return;
                             }
                         }
                     }
+
+                    DatabaseHelper.EnsureEnterpriseSchema();
+                    FormMain main = new FormMain();
+                    main.FormClosed += (s, args) => this.Close();
+                    this.Hide();
+                    main.Show();
                 }
             }
             catch (Exception ex)

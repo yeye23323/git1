@@ -14,16 +14,18 @@ namespace test1
 
         private void FormPurchaseOrders_Load(object sender, EventArgs e)
         {
+            UiStyleHelper.StyleAllDataGridViews(this);
             if (nudUnitCost.Controls.Count > 0)
                 nudUnitCost.Controls[0].Enabled = false;
 
             try
             {
+                DatabaseHelper.EnsureEnterpriseSchema();
                 DatabaseHelper.EnsureSupplierBrandsTable();
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Error initializing supplier brands table: " + ex.Message, "Database Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("Error initializing procurement data: " + ex.Message, "Database Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
             InitCart();
             LoadSuppliersDropdown();
@@ -95,27 +97,12 @@ namespace test1
                               AND i.Horsepower = cat.Horsepower
                         ) inv
                         WHERE   cat.SupplierID = @SupplierID
-
-                        UNION ALL
-
-                        SELECT  -i.ItemID AS CatalogID,
-                                i.ItemID,
-                                i.Brand + ' ' + i.Model + ' (' + i.Horsepower + ' ' + i.UnitType + ')' AS DisplayName,
-                                i.CostPrice
-                        FROM    Inventory i
-                        WHERE   i.Brand IN (
+                          AND   ISNULL(cat.IsActive, 1) = 1
+                          AND   cat.Brand IN (
                                     SELECT b.BrandName
                                     FROM SupplierBrands sb
                                     INNER JOIN Brands b ON sb.BrandID = b.BrandID
-                                    WHERE sb.SupplierID = @SupplierID AND b.IsActive = 1
-                                )
-                          AND   NOT EXISTS (
-                                    SELECT 1 FROM SupplierCatalog cat
-                                    WHERE cat.SupplierID = @SupplierID
-                                      AND cat.Brand = i.Brand
-                                      AND cat.ModelName = i.Model
-                                      AND cat.UnitType = i.UnitType
-                                      AND cat.Horsepower = i.Horsepower
+                                    WHERE sb.SupplierID = @SupplierID AND ISNULL(b.IsActive, 1) = 1
                                 )
                         ORDER BY DisplayName";
 
@@ -374,6 +361,27 @@ namespace test1
             public int PreviouslyReceived { get; set; }
             public int Remaining => Math.Max(0, QuantityOrdered - PreviouslyReceived);
             public int QuantityReceivingNow { get; set; }
+            public decimal CostPrice { get; set; }
+            public decimal CashPrice { get; set; }
+            public bool IsSellingPriceApproved { get; set; }
+        }
+
+        private sealed class ReceivedPriceItem
+        {
+            public int ItemID { get; set; }
+            public string UnitName { get; set; }
+            public int QuantityReceivedNow { get; set; }
+            public decimal CostPrice { get; set; }
+            public decimal CashPrice { get; set; }
+        }
+
+        private sealed class CashPriceUpdate
+        {
+            public int ItemID { get; set; }
+            public string UnitName { get; set; }
+            public decimal CostPrice { get; set; }
+            public decimal OriginalCashPrice { get; set; }
+            public decimal CashPrice { get; set; }
         }
 
         // 2. GOODS RECEIPT (THIS IS WHERE PHYSICAL STOCK INCREASES!)
@@ -404,9 +412,12 @@ namespace test1
                     string getItemsQuery = @"
                         SELECT poi.POItemID, poi.ItemID,
                                inv.Brand + ' ' + inv.Model + ' (' + inv.Horsepower + ')' AS ACUnit,
-                               poi.QuantityOrdered, poi.QuantityReceived
-                        FROM PurchaseOrderItems poi
-                        INNER JOIN Inventory inv ON poi.ItemID = inv.ItemID
+                                      poi.QuantityOrdered, poi.QuantityReceived,
+                                      ISNULL(inv.CostPrice, 0) AS CostPrice,
+                                      ISNULL(inv.CashPrice, 0) AS CashPrice,
+                                      ISNULL(inv.IsSellingPriceApproved, 0) AS IsSellingPriceApproved
+                               FROM PurchaseOrderItems poi
+                               INNER JOIN Inventory inv ON poi.ItemID = inv.ItemID
                         WHERE poi.POID = @POID
                         ORDER BY poi.POItemID";
                     using (SqlCommand cmdGet = new SqlCommand(getItemsQuery, conn))
@@ -422,8 +433,11 @@ namespace test1
                                     ItemID = Convert.ToInt32(r["ItemID"]),
                                     UnitName = r["ACUnit"]?.ToString() ?? "",
                                     QuantityOrdered = Convert.ToInt32(r["QuantityOrdered"]),
-                                    PreviouslyReceived = Convert.ToInt32(r["QuantityReceived"])
-                                });
+                                        PreviouslyReceived = Convert.ToInt32(r["QuantityReceived"]),
+                                        CostPrice = Convert.ToDecimal(r["CostPrice"]),
+                                        CashPrice = Convert.ToDecimal(r["CashPrice"]),
+                                        IsSellingPriceApproved = Convert.ToBoolean(r["IsSellingPriceApproved"])
+                                    });
                             }
                         }
                     }
@@ -559,10 +573,358 @@ namespace test1
                 }
 
                 LoadPurchaseOrders();
+                var pendingPriceItems = BuildReceivedPriceItems(deliveryItems);
+                if (pendingPriceItems.Count > 0)
+                {
+                    if (UserSession.IsAdmin)
+                    {
+                        PromptCashPriceUpdate(pendingPriceItems);
+                    }
+                    else
+                    {
+                        MessageBox.Show(
+                            $"{pendingPriceItems.Count} received product(s) are pending admin Selling Price approval and cannot be sold until approved. An administrator can set the price in Inventory.",
+                            "Admin Approval Required", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    }
+                }
             }
             catch (Exception ex)
             {
                 MessageBox.Show("Goods receipt failed: " + ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private System.Collections.Generic.List<ReceivedPriceItem> BuildReceivedPriceItems(System.Collections.Generic.List<DeliveryLineItem> deliveryItems)
+        {
+            var receivedItems = new System.Collections.Generic.List<ReceivedPriceItem>();
+            foreach (var item in deliveryItems)
+            {
+                if (item.QuantityReceivingNow <= 0 || item.IsSellingPriceApproved)
+                    continue;
+
+                ReceivedPriceItem existing = receivedItems.Find(x => x.ItemID == item.ItemID);
+                if (existing == null)
+                {
+                    receivedItems.Add(new ReceivedPriceItem
+                    {
+                        ItemID = item.ItemID,
+                        UnitName = item.UnitName,
+                        QuantityReceivedNow = item.QuantityReceivingNow,
+                        CostPrice = item.CostPrice,
+                        CashPrice = item.CashPrice
+                    });
+                }
+                else
+                {
+                    existing.QuantityReceivedNow += item.QuantityReceivingNow;
+                }
+            }
+
+            return receivedItems;
+        }
+
+        private void PromptCashPriceUpdate(System.Collections.Generic.List<ReceivedPriceItem> items)
+        {
+            if (!UserSession.IsAdmin)
+            {
+                MessageBox.Show("Only administrators can set or approve Selling Prices. These products remain unavailable for sale until approved.", "Admin Approval Required", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            if (items.Count == 0)
+                return;
+
+            DialogResult openPriceReview = MessageBox.Show(
+                $"Would you like to review the selling price for the {items.Count} product(s) received in this delivery now?\n\nFor new products, the current Selling Price may still equal the supplier Cost Price. You can update prices now or stay in Purchase Orders and change them later in Inventory.",
+                "Review Selling Prices",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Question);
+            if (openPriceReview != DialogResult.Yes)
+                return;
+
+            using (Form dlg = new Form())
+            {
+                dlg.Text = "Set Selling Prices";
+                dlg.StartPosition = FormStartPosition.CenterParent;
+                dlg.FormBorderStyle = FormBorderStyle.FixedDialog;
+                dlg.MaximizeBox = false;
+                dlg.MinimizeBox = false;
+                dlg.ClientSize = new System.Drawing.Size(780, 430);
+
+                Label lblHint = new Label
+                {
+                    Left = 14,
+                    Top = 12,
+                    Width = 750,
+                    Height = 32,
+                    Text = "Selling Price is the customer-facing price. Cost Price is shown for reference. Only products received in this delivery are listed."
+                };
+
+                var table = new DataTable();
+                table.Columns.Add("ItemID", typeof(int));
+                table.Columns.Add("Product", typeof(string));
+                table.Columns.Add("QtyReceivedNow", typeof(int));
+                table.Columns.Add("CostPrice", typeof(decimal));
+                table.Columns.Add("OriginalCashPrice", typeof(decimal));
+                table.Columns.Add("CashPrice", typeof(decimal));
+
+                foreach (var item in items)
+                    table.Rows.Add(item.ItemID, item.UnitName, item.QuantityReceivedNow, item.CostPrice, item.CashPrice, item.CashPrice);
+
+                DataGridView grid = new DataGridView
+                {
+                    Left = 14,
+                    Top = 50,
+                    Width = 750,
+                    Height = 245,
+                    Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right,
+                    AutoGenerateColumns = false,
+                    AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
+                    AllowUserToAddRows = false,
+                    AllowUserToDeleteRows = false,
+                    MultiSelect = false,
+                    SelectionMode = DataGridViewSelectionMode.FullRowSelect
+                };
+
+                DataGridViewTextBoxColumn itemIdColumn = new DataGridViewTextBoxColumn
+                {
+                    Name = "ItemID",
+                    DataPropertyName = "ItemID",
+                    Visible = false
+                };
+                DataGridViewTextBoxColumn productColumn = new DataGridViewTextBoxColumn
+                {
+                    Name = "Product",
+                    DataPropertyName = "Product",
+                    HeaderText = "Product",
+                    ReadOnly = true
+                };
+                DataGridViewTextBoxColumn quantityColumn = new DataGridViewTextBoxColumn
+                {
+                    Name = "QtyReceivedNow",
+                    DataPropertyName = "QtyReceivedNow",
+                    HeaderText = "Qty Received",
+                    ReadOnly = true
+                };
+                DataGridViewTextBoxColumn costPriceColumn = new DataGridViewTextBoxColumn
+                {
+                    Name = "CostPrice",
+                    DataPropertyName = "CostPrice",
+                    HeaderText = "Cost Price (₱)",
+                    ReadOnly = true
+                };
+                costPriceColumn.DefaultCellStyle.Format = "N2";
+                DataGridViewTextBoxColumn cashPriceColumn = new DataGridViewTextBoxColumn
+                {
+                    Name = "CashPrice",
+                    DataPropertyName = "CashPrice",
+                    HeaderText = "Selling Price (₱)",
+                    ReadOnly = true
+                };
+                cashPriceColumn.DefaultCellStyle.Format = "N2";
+
+                grid.Columns.AddRange(new DataGridViewColumn[]
+                {
+                    itemIdColumn, productColumn, quantityColumn, costPriceColumn, cashPriceColumn
+                });
+                grid.DataSource = table;
+
+                Label lblOurCashPrice = new Label
+                {
+                    Left = 14,
+                    Top = 318,
+                    Width = 130,
+                    Height = 22,
+                    Text = "Selling Price (₱):"
+                };
+                TextBox txtOurCashPrice = new TextBox
+                {
+                    Left = 145,
+                    Top = 314,
+                    Width = 165,
+                    Height = 24
+                };
+                Button btnApplyCashPrice = new Button
+                {
+                    Text = "Apply to Selected Product",
+                    Width = 180,
+                    Height = 28,
+                    Left = 325,
+                    Top = 312
+                };
+                Label lblPriceStatus = new Label
+                {
+                    Left = 14,
+                    Top = 348,
+                    Width = 750,
+                    Height = 18,
+                    Text = "Select a product, enter the price, then click Apply before selecting another."
+                };
+
+                grid.SelectionChanged += (s, e) =>
+                {
+                    if (grid.CurrentRow != null && grid.CurrentRow.Cells["CashPrice"].Value != null)
+                        txtOurCashPrice.Text = Convert.ToDecimal(grid.CurrentRow.Cells["CashPrice"].Value).ToString("N2");
+                };
+                if (grid.Rows.Count > 0)
+                {
+                    grid.CurrentCell = grid.Rows[0].Cells["Product"];
+                    grid.Rows[0].Selected = true;
+                    txtOurCashPrice.Text = Convert.ToDecimal(grid.Rows[0].Cells["CashPrice"].Value).ToString("N2");
+                }
+
+                Func<bool> applySelectedCashPrice = () =>
+                {
+                    if (grid.CurrentRow == null || !(grid.CurrentRow.DataBoundItem is DataRowView selectedRow))
+                    {
+                        MessageBox.Show("Select a product before applying its cash price.", "Select Product", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        return false;
+                    }
+
+                    if (!decimal.TryParse(txtOurCashPrice.Text.Trim(), out decimal cashPrice) || cashPrice <= 0m)
+                    {
+                        MessageBox.Show("Enter a selling price greater than zero.", "Invalid Price", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        txtOurCashPrice.Focus();
+                        return false;
+                    }
+
+                    selectedRow.Row["CashPrice"] = cashPrice;
+                    txtOurCashPrice.Text = cashPrice.ToString("N2");
+                    string productName = selectedRow.Row["Product"].ToString();
+                    lblPriceStatus.Text = $"Selling price for {productName} is ready to save.";
+                    return true;
+                };
+                btnApplyCashPrice.Click += (s, e) => applySelectedCashPrice();
+
+                Button btnSave = new Button
+                {
+                    Text = "Save Prices",
+                    Width = 120,
+                    Height = 32,
+                    Left = 630,
+                    Top = 380,
+                    Anchor = AnchorStyles.Bottom | AnchorStyles.Right
+                };
+                Button btnCancel = new Button
+                {
+                    Text = "Cancel",
+                    Width = 90,
+                    Height = 32,
+                    Left = 530,
+                    Top = 380,
+                    Anchor = AnchorStyles.Bottom | AnchorStyles.Right,
+                    DialogResult = DialogResult.Cancel
+                };
+
+                btnSave.Click += (s, e) =>
+                {
+                    try
+                    {
+                        if (!UserSession.IsAdmin)
+                        {
+                            MessageBox.Show("Only administrators can set or approve Selling Prices.", "Admin Approval Required", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                            return;
+                        }
+
+                        if (!applySelectedCashPrice())
+                            return;
+
+                        var updates = new System.Collections.Generic.List<CashPriceUpdate>();
+                        foreach (DataRow row in table.Rows)
+                        {
+                            if (!decimal.TryParse(row["CashPrice"]?.ToString(), out decimal cashPrice) || cashPrice <= 0m)
+                            {
+                                MessageBox.Show("Enter a selling price greater than zero for every listed product.", "Invalid Price", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                                return;
+                            }
+
+                            updates.Add(new CashPriceUpdate
+                            {
+                                ItemID = Convert.ToInt32(row["ItemID"]),
+                                UnitName = row["Product"].ToString(),
+                                CostPrice = Convert.ToDecimal(row["CostPrice"]),
+                                OriginalCashPrice = Convert.ToDecimal(row["OriginalCashPrice"]),
+                                CashPrice = cashPrice
+                            });
+                        }
+
+                        bool priceAtOrBelowCost = false;
+                        foreach (var update in updates)
+                        {
+                            if (update.CashPrice <= update.CostPrice)
+                            {
+                                priceAtOrBelowCost = true;
+                                break;
+                            }
+                        }
+                        if (priceAtOrBelowCost && MessageBox.Show(
+                            "One or more selling prices are equal to or below cost. Save them anyway?",
+                            "Price Below Cost",
+                            MessageBoxButtons.YesNo,
+                            MessageBoxIcon.Warning) != DialogResult.Yes)
+                            return;
+
+                        using (SqlConnection conn = DatabaseHelper.GetConnection())
+                        {
+                            conn.Open();
+                            using (SqlTransaction trans = conn.BeginTransaction())
+                            {
+                                try
+                                {
+                                    foreach (var update in updates)
+                                    {
+                                        using (SqlCommand cmd = new SqlCommand(@"UPDATE Inventory
+                                                                                 SET CashPrice = @CashPrice,
+                                                                                     IsSellingPriceApproved = 1
+                                                                                 WHERE ItemID = @ItemID
+                                                                                   AND IsSellingPriceApproved = 0", conn, trans))
+                                        {
+                                            cmd.Parameters.AddWithValue("@CashPrice", update.CashPrice);
+                                            cmd.Parameters.AddWithValue("@ItemID", update.ItemID);
+                                            if (cmd.ExecuteNonQuery() != 1)
+                                                throw new InvalidOperationException($"Could not approve the Selling Price for {update.UnitName}; refresh Inventory and try again.");
+                                        }
+                                    }
+                                    trans.Commit();
+                                }
+                                catch
+                                {
+                                    trans.Rollback();
+                                    throw;
+                                }
+                            }
+                        }
+
+                        foreach (var update in updates)
+                        {
+                            DatabaseHelper.LogAudit(
+                                "APPROVE_INVENTORY_SELLING_PRICE",
+                                "Inventory",
+                                update.ItemID.ToString(),
+                                $"Selling Price changed from ₱{update.OriginalCashPrice:N2} to ₱{update.CashPrice:N2} and approved by {UserSession.Username} at {DateTime.Now:yyyy-MM-dd HH:mm:ss} after goods receipt");
+                        }
+
+                        MessageBox.Show("Selling prices have been saved.", "Prices Updated", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        dlg.DialogResult = DialogResult.OK;
+                        dlg.Close();
+                    }
+                    catch (Exception ex)
+                    {
+                        MessageBox.Show("Failed to save selling prices: " + ex.Message, "Database Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    }
+                };
+
+                dlg.Controls.Add(lblHint);
+                dlg.Controls.Add(grid);
+                dlg.Controls.Add(lblOurCashPrice);
+                dlg.Controls.Add(txtOurCashPrice);
+                dlg.Controls.Add(btnApplyCashPrice);
+                dlg.Controls.Add(lblPriceStatus);
+                dlg.Controls.Add(btnCancel);
+                dlg.Controls.Add(btnSave);
+                dlg.AcceptButton = btnSave;
+                dlg.CancelButton = btnCancel;
+                dlg.ShowDialog(this);
             }
         }
 
@@ -579,11 +941,11 @@ namespace test1
                 int rowHeight = 36;
                 int visibleRows = Math.Min(items.Count, 6);
                 int listHeight = Math.Max(rowHeight, visibleRows * rowHeight + 8);
-                dlg.ClientSize = new System.Drawing.Size(560, 145 + listHeight);
+                dlg.ClientSize = new System.Drawing.Size(560, 152 + listHeight);
 
                 Label lblHeader = new Label();
                 lblHeader.Left = 16;
-                lblHeader.Top = 12;
+                lblHeader.Top = 10;
                 lblHeader.Width = 528;
                 lblHeader.Height = 22;
                 lblHeader.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
@@ -591,20 +953,20 @@ namespace test1
 
                 Label lblHint = new Label();
                 lblHint.Left = 16;
-                lblHint.Top = 36;
+                lblHint.Top = 34;
                 lblHint.Width = 528;
                 lblHint.Height = 18;
                 lblHint.ForeColor = System.Drawing.Color.DimGray;
                 lblHint.Text = "Input quantity received. If received is less than ordered, the PO is marked as Back Order.";
 
-                Label lblColUnit = new Label { Left = 16, Top = 62, Width = 250, Text = "AC Unit", Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Bold) };
-                Label lblColOrd = new Label { Left = 272, Top = 62, Width = 60, Text = "Ordered", TextAlign = System.Drawing.ContentAlignment.MiddleRight, Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Bold) };
-                Label lblColPrev = new Label { Left = 338, Top = 62, Width = 65, Text = "Prev. Rcvd", TextAlign = System.Drawing.ContentAlignment.MiddleRight, Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Bold) };
-                Label lblColNow = new Label { Left = 414, Top = 62, Width = 120, Text = "Qty Received Now", TextAlign = System.Drawing.ContentAlignment.MiddleRight, Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Bold) };
+                Label lblColUnit = new Label { Left = 16, Top = 58, Width = 250, Height = 18, Text = "AC Unit", Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Bold) };
+                Label lblColOrd = new Label { Left = 272, Top = 58, Width = 60, Height = 18, Text = "Ordered", TextAlign = System.Drawing.ContentAlignment.MiddleRight, Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Bold) };
+                Label lblColPrev = new Label { Left = 338, Top = 58, Width = 65, Height = 18, Text = "Prev.", TextAlign = System.Drawing.ContentAlignment.MiddleRight, Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Bold) };
+                Label lblColNow = new Label { Left = 414, Top = 58, Width = 120, Height = 18, Text = "Qty Received Now", TextAlign = System.Drawing.ContentAlignment.MiddleRight, Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Bold) };
 
                 Panel pnlRows = new Panel();
                 pnlRows.Left = 12;
-                pnlRows.Top = 84;
+                pnlRows.Top = 86;
                 pnlRows.Width = 536;
                 pnlRows.Height = listHeight;
                 pnlRows.AutoScroll = true;
@@ -612,7 +974,7 @@ namespace test1
 
                 Label lblPreview = new Label();
                 lblPreview.Left = 16;
-                lblPreview.Top = 92 + listHeight;
+                lblPreview.Top = 96 + listHeight;
                 lblPreview.Width = 300;
                 lblPreview.Height = 36;
                 lblPreview.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
@@ -621,14 +983,14 @@ namespace test1
                 btnConfirm.Text = "Confirm Delivery";
                 btnConfirm.Width = 135;
                 btnConfirm.Height = 30;
-                btnConfirm.Top = 94 + listHeight;
+                btnConfirm.Top = 98 + listHeight;
                 btnConfirm.Left = 313;
 
                 Button btnCancel = new Button();
                 btnCancel.Text = "Cancel";
                 btnCancel.Width = 90;
                 btnCancel.Height = 30;
-                btnCancel.Top = 94 + listHeight;
+                btnCancel.Top = 98 + listHeight;
                 btnCancel.Left = 454;
                 btnCancel.DialogResult = DialogResult.Cancel;
 
@@ -853,10 +1215,11 @@ namespace test1
             string hpClean = hp.Replace(" ", "").Replace("HP", "").Replace(".", "");
             string autoSerial = $"{brandCode}-{hpClean}-{rng.Next(1000, 9999)}";
 
+            int defaultThreshold = DatabaseHelper.GetDefaultLowStockThreshold();
             string insertInv = @"INSERT INTO Inventory
-                                 (Brand, Model, UnitType, Horsepower, InverterStatus, SerialNumber, StockQty, CostPrice, CashPrice, InstallmentPrice)
+                                 (Brand, Model, UnitType, Horsepower, InverterStatus, SerialNumber, StockQty, CostPrice, CashPrice, InstallmentPrice, LowStockThreshold, IsSellingPriceApproved)
                                  OUTPUT INSERTED.ItemID
-                                 VALUES (@Brand, @Model, @UnitType, @HP, @Inv, @Serial, 0, @Cost, @Cost, @Cost)";
+                                 VALUES (@Brand, @Model, @UnitType, @HP, @Inv, @Serial, 0, @Cost, @Cost, @Cost, @Threshold, 0)";
             using (SqlCommand cmdInv = new SqlCommand(insertInv, conn, trans))
             {
                 cmdInv.Parameters.AddWithValue("@Brand", brand);
@@ -866,6 +1229,7 @@ namespace test1
                 cmdInv.Parameters.AddWithValue("@Inv", inverter);
                 cmdInv.Parameters.AddWithValue("@Serial", autoSerial);
                 cmdInv.Parameters.AddWithValue("@Cost", cost);
+                cmdInv.Parameters.AddWithValue("@Threshold", defaultThreshold);
                 return (int)cmdInv.ExecuteScalar();
             }
         }
@@ -942,6 +1306,7 @@ namespace test1
                 grid.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
                 grid.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
                 grid.BackgroundColor = System.Drawing.Color.White;
+                UiStyleHelper.StyleDataGridView(grid);
 
                 Panel bottom = new Panel();
                 bottom.Dock = DockStyle.Bottom;
@@ -1115,6 +1480,107 @@ namespace test1
         private void btnExcel_Click(object sender, EventArgs e)
         {
             ExcelExportHelper.ExportDataGridView(this, dgvPOs, "PurchaseOrders", "Purchase Orders");
+        }
+
+        private void btnCancelPO_Click(object sender, EventArgs e)
+        {
+            if (dgvPOs.CurrentRow == null)
+            {
+                MessageBox.Show("Please select a Purchase Order to cancel.", "Select PO", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            int poId = Convert.ToInt32(dgvPOs.CurrentRow.Cells["colPOID"].Value);
+            string poNumber = dgvPOs.CurrentRow.Cells["colPONumber"].Value?.ToString() ?? $"PO #{poId}";
+            string status = dgvPOs.CurrentRow.Cells["colStatus"].Value?.ToString() ?? "";
+
+            if (!status.Equals("Ordered", StringComparison.OrdinalIgnoreCase))
+            {
+                MessageBox.Show($"Only 'Ordered' Purchase Orders with no received stock can be cancelled (current status: {status}).", "Cannot Cancel", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            var reasons = new System.Collections.Generic.List<string>();
+            try
+            {
+                using (var conn = DatabaseHelper.GetConnection())
+                {
+                    conn.Open();
+                    using (var cmd = new SqlCommand("SELECT ReasonText FROM StatusReasons WHERE Category = 'Cancel' AND IsActive = 1 ORDER BY ReasonText", conn))
+                    using (var r = cmd.ExecuteReader())
+                    {
+                        while (r.Read()) reasons.Add(r["ReasonText"].ToString());
+                    }
+                }
+            }
+            catch { }
+
+            string chosenReason = null;
+            using (Form dlg = new Form())
+            {
+                dlg.Text = $"Cancel {poNumber}";
+                dlg.StartPosition = FormStartPosition.CenterParent;
+                dlg.FormBorderStyle = FormBorderStyle.FixedDialog;
+                dlg.MaximizeBox = false;
+                dlg.MinimizeBox = false;
+                dlg.BackColor = System.Drawing.Color.White;
+                dlg.ClientSize = new System.Drawing.Size(430, 150);
+
+                Label lbl = new Label { Text = "Select or enter cancellation reason:", Location = new System.Drawing.Point(16, 16), AutoSize = true };
+                ComboBox cmb = new ComboBox { Location = new System.Drawing.Point(16, 44), Width = 398, DropDownStyle = ComboBoxStyle.DropDown };
+                foreach (string r in reasons) cmb.Items.Add(r);
+                if (cmb.Items.Count > 0) cmb.SelectedIndex = 0;
+
+                Button btnOk = new Button
+                {
+                    Text = "Cancel PO",
+                    Location = new System.Drawing.Point(216, 95),
+                    Size = new System.Drawing.Size(110, 32),
+                    BackColor = System.Drawing.Color.FromArgb(185, 28, 28),
+                    ForeColor = System.Drawing.Color.White,
+                    FlatStyle = FlatStyle.Flat
+                };
+                btnOk.FlatAppearance.BorderSize = 0;
+                btnOk.Click += (s, ev) =>
+                {
+                    if (string.IsNullOrWhiteSpace(cmb.Text))
+                    {
+                        MessageBox.Show("Please specify a cancellation reason.", "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        return;
+                    }
+                    chosenReason = cmb.Text.Trim();
+                    dlg.DialogResult = DialogResult.OK;
+                    dlg.Close();
+                };
+                Button btnClose = new Button { Text = "Back", Location = new System.Drawing.Point(334, 95), Size = new System.Drawing.Size(80, 32), DialogResult = DialogResult.Cancel };
+                dlg.Controls.AddRange(new Control[] { lbl, cmb, btnOk, btnClose });
+                dlg.AcceptButton = btnOk;
+                dlg.CancelButton = btnClose;
+                if (dlg.ShowDialog(this) != DialogResult.OK) return;
+            }
+
+            try
+            {
+                using (SqlConnection conn = DatabaseHelper.GetConnection())
+                {
+                    conn.Open();
+                    using (SqlCommand cmd = new SqlCommand(
+                        "UPDATE PurchaseOrders SET Status = 'Cancelled', Notes = LEFT(ISNULL(Notes + ' ', '') + '[Cancelled: ' + @Reason + ']', 300) WHERE POID = @POID AND Status = 'Ordered'", conn))
+                    {
+                        cmd.Parameters.AddWithValue("@Reason", chosenReason);
+                        cmd.Parameters.AddWithValue("@POID", poId);
+                        cmd.ExecuteNonQuery();
+                    }
+                }
+
+                DatabaseHelper.LogAudit("CANCEL_PO", "PurchaseOrders", poNumber, chosenReason);
+                LoadPurchaseOrders();
+                MessageBox.Show($"{poNumber} has been cancelled.", "PO Cancelled", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Failed to cancel PO: " + ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
     }
 }

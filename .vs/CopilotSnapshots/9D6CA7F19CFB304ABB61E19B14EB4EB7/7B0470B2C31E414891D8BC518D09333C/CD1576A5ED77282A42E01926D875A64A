@@ -1,0 +1,840 @@
+﻿using System;
+using System.Data;
+using System.Data.SqlClient;
+using System.Drawing;
+using System.Windows.Forms;
+
+namespace test1
+{
+    public sealed class FormDelinquencyManagement : Form
+    {
+        private readonly DataGridView grid = new DataGridView();
+        private readonly Label lblSummary = new Label();
+        private readonly Label lblPrincipalHelp = new Label();
+        private readonly TextBox txtNotes = new TextBox();
+        private readonly ComboBox cmbDeliveryMethod = new ComboBox();
+        private readonly ComboBox cmbNewPlan = new ComboBox();
+        private readonly NumericUpDown nudRemainingPrincipal = new NumericUpDown();
+        private readonly TextBox txtUnitSerial = new TextBox();
+        private readonly ComboBox cmbUnitCondition = new ComboBox();
+        private readonly NumericUpDown nudResalePrice = new NumericUpDown();
+        private readonly Button btnFirstNotice = new Button();
+        private readonly Button btnFinalDemand = new Button();
+        private readonly Button btnRestructure = new Button();
+        private readonly Button btnRepossess = new Button();
+        private readonly Button btnRefresh = new Button();
+        private int selectedContractId;
+        private bool loading;
+        private bool needsVerifiedPrincipal;
+
+        public FormDelinquencyManagement()
+        {
+            Text = "Delinquency, Restructuring and Repossession";
+            BackColor = Color.White;
+            Font = new Font("Segoe UI", 9F);
+            Size = new Size(1180, 720);
+            MinimumSize = new Size(1000, 650);
+            BuildLayout();
+            LoadPlans();
+            LoadCases();
+        }
+
+        private void BuildLayout()
+        {
+            Controls.Add(new Label
+            {
+                Text = "Delinquency & Contract Recovery",
+                Font = new Font("Segoe UI", 14F, FontStyle.Bold),
+                ForeColor = Color.FromArgb(28, 61, 115),
+                Location = new Point(14, 12),
+                AutoSize = true
+            });
+            Controls.Add(new Label
+            {
+                Text = "Statuses and one-time late penalties refresh when the app or this screen is opened. Notices are recorded here after they are actually delivered.",
+                Location = new Point(16, 44),
+                Size = new Size(1090, 30),
+                Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right
+            });
+
+            grid.Location = new Point(14, 80);
+            grid.Size = new Size(1120, 245);
+            grid.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            grid.ReadOnly = true;
+            grid.AllowUserToAddRows = false;
+            grid.AllowUserToDeleteRows = false;
+            grid.MultiSelect = false;
+            grid.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            grid.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            grid.SelectionChanged += Grid_SelectionChanged;
+            Controls.Add(grid);
+
+            lblSummary.Location = new Point(16, 332);
+            lblSummary.Size = new Size(1090, 32);
+            lblSummary.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            lblSummary.ForeColor = Color.FromArgb(28, 61, 115);
+            Controls.Add(lblSummary);
+
+            AddLabel("Action / notice notes:", 16, 374);
+            txtNotes.Location = new Point(160, 371);
+            txtNotes.Size = new Size(950, 24);
+            txtNotes.MaxLength = 500;
+            txtNotes.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            Controls.Add(txtNotes);
+
+            AddLabel("Delivery method:", 16, 415);
+            cmbDeliveryMethod.DropDownStyle = ComboBoxStyle.DropDownList;
+            cmbDeliveryMethod.Items.AddRange(new object[] { "In Person", "Phone", "SMS", "Email", "Registered Mail", "Other" });
+            cmbDeliveryMethod.SelectedItem = "SMS";
+            cmbDeliveryMethod.Location = new Point(160, 411);
+            cmbDeliveryMethod.Size = new Size(150, 25);
+            Controls.Add(cmbDeliveryMethod);
+
+            ConfigureButton(btnFirstNotice, "Log 1st Notice", 330, 408, 150);
+            btnFirstNotice.Click += (s, e) => RecordNotice("First Notice");
+            Controls.Add(btnFirstNotice);
+
+            ConfigureButton(btnFinalDemand, "Log Final Demand", 490, 408, 160);
+            btnFinalDemand.Click += (s, e) => RecordNotice("Final Demand");
+            Controls.Add(btnFinalDemand);
+
+            ConfigureButton(btnRefresh, "Refresh", 1000, 408, 110);
+            btnRefresh.Click += (s, e) => LoadCases();
+            Controls.Add(btnRefresh);
+
+            AddLabel("New payment term:", 16, 456);
+            cmbNewPlan.DropDownStyle = ComboBoxStyle.DropDownList;
+            cmbNewPlan.Location = new Point(160, 452);
+            cmbNewPlan.Size = new Size(180, 25);
+            cmbNewPlan.SelectedIndexChanged += (s, e) => UpdateActionAvailability();
+            Controls.Add(cmbNewPlan);
+
+            AddLabel("Verified remaining principal:", 365, 456);
+            nudRemainingPrincipal.DecimalPlaces = 2;
+            nudRemainingPrincipal.Maximum = 100000000;
+            nudRemainingPrincipal.ThousandsSeparator = true;
+            nudRemainingPrincipal.Location = new Point(555, 452);
+            nudRemainingPrincipal.Size = new Size(180, 25);
+            Controls.Add(nudRemainingPrincipal);
+
+            lblPrincipalHelp.Location = new Point(745, 451);
+            lblPrincipalHelp.Size = new Size(365, 30);
+            lblPrincipalHelp.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            lblPrincipalHelp.ForeColor = Color.DarkSlateGray;
+            Controls.Add(lblPrincipalHelp);
+
+            ConfigureButton(btnRestructure, "Restructure / Re-compute", 820, 486, 290);
+            btnRestructure.BackColor = Color.FromArgb(28, 61, 115);
+            btnRestructure.ForeColor = Color.White;
+            btnRestructure.Click += BtnRestructure_Click;
+            Controls.Add(btnRestructure);
+
+            AddLabel("Recovered unit serial:", 16, 503);
+            txtUnitSerial.Location = new Point(160, 499);
+            txtUnitSerial.Size = new Size(180, 25);
+            Controls.Add(txtUnitSerial);
+
+            AddLabel("Unit condition:", 365, 503);
+            cmbUnitCondition.DropDownStyle = ComboBoxStyle.DropDownList;
+            cmbUnitCondition.Items.AddRange(new object[] { "Repossessed / Second-Hand", "Repossessed / Needs Repair", "Repossessed / Refurbished" });
+            cmbUnitCondition.SelectedIndex = 0;
+            cmbUnitCondition.Location = new Point(470, 499);
+            cmbUnitCondition.Size = new Size(220, 25);
+            cmbUnitCondition.SelectedIndexChanged += (s, e) => UpdateActionAvailability();
+            Controls.Add(cmbUnitCondition);
+
+            AddLabel("Approved resale price:", 710, 503);
+            nudResalePrice.DecimalPlaces = 2;
+            nudResalePrice.Maximum = 100000000;
+            nudResalePrice.ThousandsSeparator = true;
+            nudResalePrice.Location = new Point(850, 499);
+            nudResalePrice.Size = new Size(150, 25);
+            Controls.Add(nudResalePrice);
+
+            ConfigureButton(btnRepossess, "Confirm Physical Pull-Out", 820, 540, 290);
+            btnRepossess.BackColor = Color.Firebrick;
+            btnRepossess.ForeColor = Color.White;
+            btnRepossess.Click += BtnRepossess_Click;
+            Controls.Add(btnRepossess);
+
+            Controls.Add(new Label
+            {
+                Text = "Repossession is an administrator-recorded action only after physical recovery and required notices. Prior payments stay in the ledger; this screen does not label them as rent or automatically refund them.",
+                Location = new Point(16, 550),
+                Size = new Size(790, 45),
+                Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right,
+                ForeColor = Color.DimGray
+            });
+
+            UpdateActionAvailability();
+        }
+
+        private void AddLabel(string text, int x, int y)
+        {
+            Controls.Add(new Label { Text = text, Location = new Point(x, y), AutoSize = true });
+        }
+
+        private static void ConfigureButton(Button button, string text, int x, int y, int width)
+        {
+            button.Text = text;
+            button.Location = new Point(x, y);
+            button.Size = new Size(width, 32);
+            button.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            button.FlatStyle = FlatStyle.Flat;
+        }
+
+        private void LoadPlans()
+        {
+            cmbNewPlan.Items.Clear();
+            foreach (InstallmentPlanInfo plan in DatabaseHelper.GetActiveInstallmentPlans())
+            {
+                if (plan.PlanID > 0)
+                    cmbNewPlan.Items.Add(plan);
+            }
+            if (cmbNewPlan.Items.Count > 0)
+                cmbNewPlan.SelectedIndex = 0;
+        }
+
+        private void LoadCases()
+        {
+            loading = true;
+            try
+            {
+                DatabaseHelper.RefreshDelinquencyStatus();
+                using (SqlConnection conn = DatabaseHelper.GetConnection())
+                {
+                    conn.Open();
+                    string sql = @"SELECT c.ContractID, cust.FullName AS Customer, inv.Brand + ' ' + inv.Model AS Product,
+                                          c.ContractStatus, c.InstallationStatus,
+                                          delinquency.UnpaidInstallments, delinquency.OldestOverdueDate,
+                                          CASE WHEN delinquency.OldestOverdueDate IS NULL THEN 0
+                                               ELSE DATEDIFF(DAY, delinquency.OldestOverdueDate, CAST(GETDATE() AS DATE)) END AS DaysPastDue,
+                                          delinquency.PenaltyBalance, delinquency.BalanceDue,
+                                          notices.FirstNoticeDate, notices.FinalDemandDate,
+                                          c.FinancedPrincipal, c.OriginalInterestRate
+                                   FROM dbo.SalesContracts c
+                                   INNER JOIN dbo.Customers cust ON cust.CustomerID = c.CustomerID
+                                   INNER JOIN dbo.Inventory inv ON inv.ItemID = c.ItemID
+                                   OUTER APPLY
+                                   (
+                                       SELECT COUNT(CASE WHEN s.DueDate < CAST(GETDATE() AS DATE)
+                                                          AND s.AmountDue + s.PenaltyAmount > s.AmountPaid THEN 1 END) AS UnpaidInstallments,
+                                              MIN(CASE WHEN s.DueDate < CAST(GETDATE() AS DATE)
+                                                        AND s.AmountDue + s.PenaltyAmount > s.AmountPaid THEN s.DueDate END) AS OldestOverdueDate,
+                                              COALESCE(SUM(CASE WHEN s.AmountDue + s.PenaltyAmount > s.AmountPaid
+                                                                THEN s.AmountDue + s.PenaltyAmount - s.AmountPaid ELSE 0 END), 0) AS BalanceDue,
+                                              COALESCE(SUM(CASE WHEN s.PenaltyAmount > CASE WHEN s.AmountPaid > s.AmountDue
+                                                                                         THEN s.AmountPaid - s.AmountDue ELSE 0 END
+                                                                THEN s.PenaltyAmount - CASE WHEN s.AmountPaid > s.AmountDue
+                                                                                           THEN s.AmountPaid - s.AmountDue ELSE 0 END ELSE 0 END), 0) AS PenaltyBalance
+                                       FROM dbo.InstallmentSchedule s
+                                       WHERE s.ContractID = c.ContractID
+                                         AND s.Status NOT IN ('CANCELLED', 'WRITTEN OFF', 'RESTRUCTURED')
+                                   ) delinquency
+                                   OUTER APPLY
+                                   (
+                                       SELECT MAX(CASE WHEN n.NoticeType = 'First Notice' THEN n.NoticeDate END) AS FirstNoticeDate,
+                                              MAX(CASE WHEN n.NoticeType = 'Final Demand' THEN n.NoticeDate END) AS FinalDemandDate
+                                       FROM dbo.ContractNotices n WHERE n.ContractID = c.ContractID
+                                   ) notices
+                                   WHERE c.ContractStatus IN ('Active', 'Active - Delinquent')
+                                     AND (delinquency.UnpaidInstallments > 0 OR c.ContractStatus = 'Active - Delinquent')
+                                   ORDER BY delinquency.OldestOverdueDate, c.ContractID DESC";
+                    DataTable table = new DataTable();
+                    using (SqlDataAdapter adapter = new SqlDataAdapter(sql, conn))
+                        adapter.Fill(table);
+                    grid.DataSource = table;
+                    ConfigureGridColumns();
+                    selectedContractId = 0;
+                    if (grid.Rows.Count > 0)
+                    {
+                        grid.ClearSelection();
+                        grid.Rows[0].Selected = true;
+                        grid.CurrentCell = grid.Rows[0].Cells["ContractID"];
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Could not load delinquency cases: " + ex.Message, "Database Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            finally
+            {
+                loading = false;
+            }
+
+            if (grid.Rows.Count > 0)
+                Grid_SelectionChanged(grid, EventArgs.Empty);
+            else
+            {
+                selectedContractId = 0;
+                lblSummary.Text = "No delinquent accounts are currently listed.";
+                UpdateActionAvailability();
+            }
+        }
+
+        private void ConfigureGridColumns()
+        {
+            string[] hiddenColumns = { "FinancedPrincipal", "OriginalInterestRate" };
+            foreach (string column in hiddenColumns)
+            {
+                if (grid.Columns.Contains(column)) grid.Columns[column].Visible = false;
+            }
+            if (grid.Columns.Contains("ContractID")) grid.Columns["ContractID"].HeaderText = "Contract #";
+            if (grid.Columns.Contains("ContractStatus")) grid.Columns["ContractStatus"].HeaderText = "Account Status";
+            if (grid.Columns.Contains("InstallationStatus")) grid.Columns["InstallationStatus"].HeaderText = "Unit Status";
+            if (grid.Columns.Contains("UnpaidInstallments")) grid.Columns["UnpaidInstallments"].HeaderText = "Missed Due Installments";
+            if (grid.Columns.Contains("OldestOverdueDate")) grid.Columns["OldestOverdueDate"].HeaderText = "Oldest Due Date";
+            if (grid.Columns.Contains("DaysPastDue")) grid.Columns["DaysPastDue"].HeaderText = "Days Past Due";
+            if (grid.Columns.Contains("PenaltyBalance"))
+            {
+                grid.Columns["PenaltyBalance"].HeaderText = "Penalties Due";
+                grid.Columns["PenaltyBalance"].DefaultCellStyle.Format = "₱#,##0.00";
+            }
+            if (grid.Columns.Contains("BalanceDue"))
+            {
+                grid.Columns["BalanceDue"].HeaderText = "Balance Due";
+                grid.Columns["BalanceDue"].DefaultCellStyle.Format = "₱#,##0.00";
+            }
+            if (grid.Columns.Contains("FirstNoticeDate")) grid.Columns["FirstNoticeDate"].HeaderText = "1st Notice";
+            if (grid.Columns.Contains("FinalDemandDate")) grid.Columns["FinalDemandDate"].HeaderText = "Final Demand";
+        }
+
+        private void Grid_SelectionChanged(object sender, EventArgs e)
+        {
+            if (loading || grid.CurrentRow == null) return;
+            try
+            {
+                selectedContractId = Convert.ToInt32(grid.CurrentRow.Cells["ContractID"].Value);
+                int missed = Convert.ToInt32(grid.CurrentRow.Cells["UnpaidInstallments"].Value);
+                int daysPastDue = Convert.ToInt32(grid.CurrentRow.Cells["DaysPastDue"].Value);
+                decimal balance = Convert.ToDecimal(grid.CurrentRow.Cells["BalanceDue"].Value);
+                decimal penalties = Convert.ToDecimal(grid.CurrentRow.Cells["PenaltyBalance"].Value);
+                string firstNotice = grid.CurrentRow.Cells["FirstNoticeDate"].Value == DBNull.Value
+                    ? "Not logged"
+                    : Convert.ToDateTime(grid.CurrentRow.Cells["FirstNoticeDate"].Value).ToString("MMM d, yyyy");
+                string finalDemand = grid.CurrentRow.Cells["FinalDemandDate"].Value == DBNull.Value
+                    ? "Not logged"
+                    : Convert.ToDateTime(grid.CurrentRow.Cells["FinalDemandDate"].Value).ToString("MMM d, yyyy");
+                lblSummary.Text = $"{missed} overdue installment(s); oldest is {daysPastDue} day(s) past due; penalties ₱{penalties:N2}; balance ₱{balance:N2}. 1st Notice: {firstNotice}; Final Demand: {finalDemand}.";
+                LoadPrincipalEstimate(selectedContractId);
+                UpdateActionAvailability();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Could not inspect the selected contract: " + ex.Message, "Selection Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void LoadPrincipalEstimate(int contractId)
+        {
+            using (SqlConnection conn = DatabaseHelper.GetConnection())
+            {
+                conn.Open();
+                const string sql = @"SELECT c.FinancedPrincipal, c.OriginalInterestRate,
+                                            COALESCE(SUM(CASE WHEN s.AmountDue > s.AmountPaid THEN s.AmountDue - s.AmountPaid ELSE 0 END), 0) AS BaseBalance
+                                     FROM dbo.SalesContracts c
+                                     LEFT JOIN dbo.InstallmentSchedule s ON s.ContractID = c.ContractID
+                                         AND s.Status NOT IN ('CANCELLED', 'WRITTEN OFF', 'RESTRUCTURED')
+                                     WHERE c.ContractID = @ContractID
+                                     GROUP BY c.FinancedPrincipal, c.OriginalInterestRate";
+                using (SqlCommand cmd = new SqlCommand(sql, conn))
+                {
+                    cmd.Parameters.AddWithValue("@ContractID", contractId);
+                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    {
+                        if (!reader.Read())
+                            throw new InvalidOperationException("The selected contract could not be found.");
+                        needsVerifiedPrincipal = reader["FinancedPrincipal"] == DBNull.Value || reader["OriginalInterestRate"] == DBNull.Value;
+                        if (needsVerifiedPrincipal)
+                        {
+                            nudRemainingPrincipal.Value = 0m;
+                            lblPrincipalHelp.Text = "Legacy contract: enter verified principal.";
+                        }
+                        else
+                        {
+                            decimal originalPrincipal = Convert.ToDecimal(reader["FinancedPrincipal"]);
+                            decimal originalRate = Convert.ToDecimal(reader["OriginalInterestRate"]);
+                            decimal baseBalance = Convert.ToDecimal(reader["BaseBalance"]);
+                            decimal calculatedPrincipal = Math.Min(originalPrincipal, baseBalance / (1m + originalRate / 100m));
+                            nudRemainingPrincipal.Value = Math.Min(nudRemainingPrincipal.Maximum, Math.Max(nudRemainingPrincipal.Minimum, calculatedPrincipal));
+                            lblPrincipalHelp.Text = "Calculated from this contract's saved original terms.";
+                        }
+                    }
+                }
+            }
+        }
+
+        private void UpdateActionAvailability()
+        {
+            if (selectedContractId <= 0 || grid.CurrentRow == null)
+            {
+                btnFirstNotice.Enabled = false;
+                btnFinalDemand.Enabled = false;
+                btnRestructure.Enabled = false;
+                btnRepossess.Enabled = false;
+                return;
+            }
+
+            int missed = Convert.ToInt32(grid.CurrentRow.Cells["UnpaidInstallments"].Value);
+            int daysPastDue = Convert.ToInt32(grid.CurrentRow.Cells["DaysPastDue"].Value);
+            bool firstExists = grid.CurrentRow.Cells["FirstNoticeDate"].Value != DBNull.Value;
+            bool finalExists = grid.CurrentRow.Cells["FinalDemandDate"].Value != DBNull.Value;
+            bool installed = grid.CurrentRow.Cells["InstallationStatus"].Value?.ToString() == "Installed";
+            bool selectedPlanValid = cmbNewPlan.SelectedItem is InstallmentPlanInfo plan && plan.PlanID > 0;
+
+            btnFirstNotice.Enabled = !firstExists && missed >= 1;
+            btnFinalDemand.Enabled = !finalExists && firstExists && missed >= 2;
+            btnRestructure.Enabled = UserSession.IsAdmin && missed >= 2 && selectedPlanValid;
+            btnRepossess.Enabled = UserSession.IsAdmin && installed && missed >= 2 && daysPastDue >= 60 && firstExists && finalExists;
+            cmbNewPlan.Enabled = UserSession.IsAdmin;
+            nudRemainingPrincipal.Enabled = UserSession.IsAdmin && needsVerifiedPrincipal;
+            txtUnitSerial.Enabled = UserSession.IsAdmin;
+            cmbUnitCondition.Enabled = UserSession.IsAdmin;
+            nudResalePrice.Enabled = UserSession.IsAdmin && !cmbUnitCondition.SelectedItem.ToString().Contains("Needs Repair");
+        }
+
+        private void RecordNotice(string noticeType)
+        {
+            if (selectedContractId <= 0 || grid.CurrentRow == null) return;
+            try
+            {
+                int missed = Convert.ToInt32(grid.CurrentRow.Cells["UnpaidInstallments"].Value);
+                if (missed < 1)
+                    throw new InvalidOperationException("A notice can only be recorded for an account with an unpaid past-due installment.");
+                if (noticeType == "Final Demand" && missed < 2)
+                    throw new InvalidOperationException("Record a final demand only after at least two installments are overdue.");
+
+                using (SqlConnection conn = DatabaseHelper.GetConnection())
+                {
+                    conn.Open();
+                    using (SqlTransaction trans = conn.BeginTransaction())
+                    {
+                        try
+                        {
+                            if (noticeType == "Final Demand")
+                            {
+                                using (SqlCommand first = new SqlCommand("SELECT COUNT(*) FROM dbo.ContractNotices WHERE ContractID = @ID AND NoticeType = 'First Notice'", conn, trans))
+                                {
+                                    first.Parameters.AddWithValue("@ID", selectedContractId);
+                                    if (Convert.ToInt32(first.ExecuteScalar()) == 0)
+                                        throw new InvalidOperationException("Log the first notice before the final demand.");
+                                }
+                            }
+                            using (SqlCommand cmd = new SqlCommand(@"INSERT INTO dbo.ContractNotices
+                                (ContractID, NoticeType, DeliveryMethod, Notes, RecordedBy)
+                                VALUES (@ContractID, @Type, @Method, @Notes, @User)", conn, trans))
+                            {
+                                cmd.Parameters.AddWithValue("@ContractID", selectedContractId);
+                                cmd.Parameters.AddWithValue("@Type", noticeType);
+                                cmd.Parameters.AddWithValue("@Method", cmbDeliveryMethod.SelectedItem?.ToString() ?? "Other");
+                                cmd.Parameters.AddWithValue("@Notes", string.IsNullOrWhiteSpace(txtNotes.Text) ? (object)DBNull.Value : txtNotes.Text.Trim());
+                                cmd.Parameters.AddWithValue("@User", UserSession.Username ?? "Staff");
+                                cmd.ExecuteNonQuery();
+                            }
+                            trans.Commit();
+                        }
+                        catch
+                        {
+                            trans.Rollback();
+                            throw;
+                        }
+                    }
+                }
+                DatabaseHelper.LogAudit("RECORD_CONTRACT_NOTICE", "SalesContract", selectedContractId.ToString(),
+                    $"{noticeType} recorded via {cmbDeliveryMethod.SelectedItem} by {UserSession.Username}: {txtNotes.Text.Trim()}");
+                LoadCases();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Could not record notice: " + ex.Message, "Notice Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void BtnRestructure_Click(object sender, EventArgs e)
+        {
+            if (!UserSession.IsAdmin || selectedContractId <= 0 || !(cmbNewPlan.SelectedItem is InstallmentPlanInfo selectedPlan) || selectedPlan.PlanID <= 0)
+                return;
+            if (string.IsNullOrWhiteSpace(txtNotes.Text))
+            {
+                MessageBox.Show("Enter the customer's agreement and restructuring notes.", "Notes Required", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                txtNotes.Focus();
+                return;
+            }
+            if (needsVerifiedPrincipal && nudRemainingPrincipal.Value <= 0m)
+            {
+                MessageBox.Show("This older contract has no saved principal split. Enter the verified remaining principal before restructuring.", "Principal Required", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                nudRemainingPrincipal.Focus();
+                return;
+            }
+            if (MessageBox.Show("This will mark all unpaid old schedules RESTRUCTURED and create a replacement schedule using the selected master-data term. Continue?",
+                "Confirm Restructure", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes)
+                return;
+
+            try
+            {
+                ProcessRestructure(selectedPlan);
+                LoadCases();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Could not restructure this contract: " + ex.Message, "Restructure Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void ProcessRestructure(InstallmentPlanInfo selectedPlan)
+        {
+            using (SqlConnection conn = DatabaseHelper.GetConnection())
+            {
+                conn.Open();
+                using (SqlTransaction trans = conn.BeginTransaction())
+                {
+                    try
+                    {
+                        decimal originalPrincipal;
+                        decimal originalRate;
+                        using (SqlCommand cmd = new SqlCommand("SELECT ContractStatus, FinancedPrincipal, OriginalInterestRate FROM dbo.SalesContracts WITH (UPDLOCK, HOLDLOCK) WHERE ContractID = @ID", conn, trans))
+                        {
+                            cmd.Parameters.AddWithValue("@ID", selectedContractId);
+                            using (SqlDataReader reader = cmd.ExecuteReader())
+                            {
+                                if (!reader.Read()) throw new InvalidOperationException("The selected contract no longer exists.");
+                                string status = reader["ContractStatus"].ToString();
+                                if (status != "Active" && status != "Active - Delinquent")
+                                    throw new InvalidOperationException("Only active contracts can be restructured.");
+                                originalPrincipal = reader["FinancedPrincipal"] == DBNull.Value ? -1m : Convert.ToDecimal(reader["FinancedPrincipal"]);
+                                originalRate = reader["OriginalInterestRate"] == DBNull.Value ? -1m : Convert.ToDecimal(reader["OriginalInterestRate"]);
+                            }
+                        }
+
+                        int missed;
+                        int maxMonth;
+                        decimal baseBalance;
+                        decimal penaltyBalance;
+                        using (SqlCommand cmd = new SqlCommand(@"SELECT COUNT(CASE WHEN DueDate < CAST(GETDATE() AS DATE)
+                                                                       AND AmountDue + PenaltyAmount > AmountPaid THEN 1 END) AS Missed,
+                                                                      ISNULL(MAX(MonthNumber), 0) AS MaxMonth,
+                                                                      COALESCE(SUM(CASE WHEN AmountDue > AmountPaid THEN AmountDue - AmountPaid ELSE 0 END), 0) AS BaseBalance,
+                                                                      COALESCE(SUM(CASE WHEN PenaltyAmount > CASE WHEN AmountPaid > AmountDue
+                                                                                                                 THEN AmountPaid - AmountDue ELSE 0 END
+                                                                                    THEN PenaltyAmount - CASE WHEN AmountPaid > AmountDue
+                                                                                                              THEN AmountPaid - AmountDue ELSE 0 END ELSE 0 END), 0) AS PenaltyBalance
+                                                               FROM dbo.InstallmentSchedule WITH (UPDLOCK, HOLDLOCK)
+                                                               WHERE ContractID = @ID AND Status NOT IN ('CANCELLED', 'WRITTEN OFF', 'RESTRUCTURED')", conn, trans))
+                        {
+                            cmd.Parameters.AddWithValue("@ID", selectedContractId);
+                            using (SqlDataReader reader = cmd.ExecuteReader())
+                            {
+                                reader.Read();
+                                missed = Convert.ToInt32(reader["Missed"]);
+                                maxMonth = Convert.ToInt32(reader["MaxMonth"]);
+                                baseBalance = Convert.ToDecimal(reader["BaseBalance"]);
+                                penaltyBalance = Convert.ToDecimal(reader["PenaltyBalance"]);
+                            }
+                        }
+                        if (missed < 2) throw new InvalidOperationException("At least two installments must be past due and unpaid.");
+                        if (baseBalance <= 0m && penaltyBalance <= 0m) throw new InvalidOperationException("There is no unpaid balance to restructure.");
+
+                        decimal remainingPrincipal = needsVerifiedPrincipal
+                            ? nudRemainingPrincipal.Value
+                            : Math.Min(originalPrincipal, baseBalance / (1m + originalRate / 100m));
+                        if (remainingPrincipal < 0m || remainingPrincipal > baseBalance)
+                            throw new InvalidOperationException("Verified remaining principal cannot exceed the unpaid installment balance.");
+
+                        decimal currentRate;
+                        using (SqlCommand cmd = new SqlCommand("SELECT TotalInterestRate FROM dbo.InstallmentPlans WHERE PlanID = @PlanID AND IsActive = 1", conn, trans))
+                        {
+                            cmd.Parameters.AddWithValue("@PlanID", selectedPlan.PlanID);
+                            object rate = cmd.ExecuteScalar();
+                            if (rate == null || rate == DBNull.Value)
+                                throw new InvalidOperationException("The selected master-data payment term is no longer active.");
+                            currentRate = Convert.ToDecimal(rate);
+                        }
+
+                        decimal restructuredPrincipal = remainingPrincipal + penaltyBalance;
+                        decimal totalInterest = Math.Round(restructuredPrincipal * (currentRate / 100m), 2);
+                        decimal newTotal = restructuredPrincipal + totalInterest;
+                        decimal monthlyAmount = Math.Round(newTotal / selectedPlan.Months, 2);
+
+                        using (SqlCommand cmd = new SqlCommand(@"UPDATE dbo.InstallmentSchedule
+                            SET Status = 'RESTRUCTURED',
+                                Remarks = LEFT(ISNULL(NULLIF(Remarks, '') + '; ', '') + 'Superseded by approved contract restructure', 250)
+                            WHERE ContractID = @ID
+                              AND Status NOT IN ('PAID', 'CANCELLED', 'WRITTEN OFF', 'RESTRUCTURED')
+                              AND AmountDue + PenaltyAmount > AmountPaid", conn, trans))
+                        {
+                            cmd.Parameters.AddWithValue("@ID", selectedContractId);
+                            cmd.ExecuteNonQuery();
+                        }
+
+                        for (int i = 1; i <= selectedPlan.Months; i++)
+                        {
+                            decimal amountDue = i == selectedPlan.Months
+                                ? newTotal - monthlyAmount * (selectedPlan.Months - 1)
+                                : monthlyAmount;
+                            using (SqlCommand cmd = new SqlCommand(@"INSERT INTO dbo.InstallmentSchedule
+                                (ContractID, MonthNumber, DueDate, AmountDue, PenaltyAmount, AmountPaid, Status, Remarks)
+                                VALUES (@ContractID, @MonthNumber, @DueDate, @AmountDue, 0, 0, 'UNPAID', 'Restructured plan; previous penalties incorporated')", conn, trans))
+                            {
+                                cmd.Parameters.AddWithValue("@ContractID", selectedContractId);
+                                cmd.Parameters.AddWithValue("@MonthNumber", maxMonth + i);
+                                cmd.Parameters.AddWithValue("@DueDate", DateTime.Today.AddMonths(i));
+                                cmd.Parameters.AddWithValue("@AmountDue", amountDue);
+                                cmd.ExecuteNonQuery();
+                            }
+                        }
+
+                        using (SqlCommand cmd = new SqlCommand(@"UPDATE dbo.SalesContracts
+                            SET ContractStatus = 'Active', RemainingBalance = @Balance, TermsMonths = @Months,
+                                MonthlyAmortization = @Monthly, FinancedPrincipal = @Principal, OriginalInterestRate = @Rate
+                            WHERE ContractID = @ID", conn, trans))
+                        {
+                            cmd.Parameters.AddWithValue("@Balance", newTotal);
+                            cmd.Parameters.AddWithValue("@Months", selectedPlan.Months);
+                            cmd.Parameters.AddWithValue("@Monthly", monthlyAmount);
+                            cmd.Parameters.AddWithValue("@Principal", restructuredPrincipal);
+                            cmd.Parameters.AddWithValue("@Rate", currentRate);
+                            cmd.Parameters.AddWithValue("@ID", selectedContractId);
+                            if (cmd.ExecuteNonQuery() != 1) throw new InvalidOperationException("The contract changed while restructuring.");
+                        }
+
+                        using (SqlCommand cmd = new SqlCommand(@"INSERT INTO dbo.ContractManagementActions
+                            (ContractID, ActionType, Reason, PrincipalAmount, PenaltyAmount, InterestRate, TermsMonths,
+                             RestructuredAmount, ProcessedBy)
+                            VALUES (@ID, 'Restructure', @Reason, @Principal, @Penalty, @Rate, @Months, @Balance, @User)", conn, trans))
+                        {
+                            cmd.Parameters.AddWithValue("@ID", selectedContractId);
+                            cmd.Parameters.AddWithValue("@Reason", txtNotes.Text.Trim());
+                            cmd.Parameters.AddWithValue("@Principal", remainingPrincipal);
+                            cmd.Parameters.AddWithValue("@Penalty", penaltyBalance);
+                            cmd.Parameters.AddWithValue("@Rate", currentRate);
+                            cmd.Parameters.AddWithValue("@Months", selectedPlan.Months);
+                            cmd.Parameters.AddWithValue("@Balance", newTotal);
+                            cmd.Parameters.AddWithValue("@User", UserSession.Username ?? "Admin");
+                            cmd.ExecuteNonQuery();
+                        }
+                        trans.Commit();
+                        DatabaseHelper.LogAudit("RESTRUCTURE_CONTRACT", "SalesContract", selectedContractId.ToString(),
+                            $"Principal={remainingPrincipal:N2}; Penalty={penaltyBalance:N2}; Term={selectedPlan.Months}; Rate={currentRate:N2}%; NewBalance={newTotal:N2}; User={UserSession.Username}");
+                        MessageBox.Show($"Restructure completed. Principal plus previous penalties: ₱{restructuredPrincipal:N2}; new term interest: ₱{totalInterest:N2}; new total: ₱{newTotal:N2} over {selectedPlan.Months} months.",
+                            "Restructure Complete", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    }
+                    catch
+                    {
+                        trans.Rollback();
+                        throw;
+                    }
+                }
+            }
+        }
+
+        private void BtnRepossess_Click(object sender, EventArgs e)
+        {
+            if (!UserSession.IsAdmin || selectedContractId <= 0 || grid.CurrentRow == null) return;
+            string serial = txtUnitSerial.Text.Trim();
+            string condition = cmbUnitCondition.SelectedItem?.ToString();
+            bool needsRepair = condition != null && condition.Contains("Needs Repair");
+            decimal resalePrice = nudResalePrice.Value;
+            if (string.IsNullOrWhiteSpace(txtNotes.Text))
+            {
+                MessageBox.Show("Enter the recovery, inspection, and authorization notes.", "Notes Required", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                txtNotes.Focus();
+                return;
+            }
+            if (string.IsNullOrWhiteSpace(serial))
+            {
+                MessageBox.Show("Enter the serial number from the physically recovered unit.", "Serial Required", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                txtUnitSerial.Focus();
+                return;
+            }
+            if (!needsRepair && resalePrice <= 0m)
+            {
+                MessageBox.Show("Enter an approved resale price, or mark the unit Needs Repair.", "Resale Price Required", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                nudResalePrice.Focus();
+                return;
+            }
+            if (needsRepair && resalePrice > 0m)
+            {
+                MessageBox.Show("A unit needing repair cannot be approved for sale. Set its price to zero until repair is complete.", "Invalid Resale Price", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                nudResalePrice.Focus();
+                return;
+            }
+            if (MessageBox.Show("Confirm that the AC has been physically recovered, both notices were delivered, and the repossession is authorized under your reviewed business/legal process. The unpaid balance will be written off and the unit returned to stock.",
+                "Confirm Physical Pull-Out", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes)
+                return;
+
+            try
+            {
+                ProcessRepossess(serial, condition, resalePrice, txtNotes.Text.Trim());
+                LoadCases();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Could not record repossession: " + ex.Message, "Repossession Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void ProcessRepossess(string serial, string condition, decimal resalePrice, string reason)
+        {
+            using (SqlConnection conn = DatabaseHelper.GetConnection())
+            {
+                conn.Open();
+                using (SqlTransaction trans = conn.BeginTransaction())
+                {
+                    try
+                    {
+                        int itemId;
+                        decimal costPrice;
+                        int lowStockThreshold;
+                        string contractStatus;
+                        string installationStatus;
+                        using (SqlCommand cmd = new SqlCommand(@"SELECT c.ItemID, c.ContractStatus, c.InstallationStatus,
+                                inv.CostPrice, inv.LowStockThreshold
+                            FROM dbo.SalesContracts c WITH (UPDLOCK, HOLDLOCK)
+                            INNER JOIN dbo.Inventory inv WITH (UPDLOCK, HOLDLOCK) ON inv.ItemID = c.ItemID
+                            WHERE c.ContractID = @ID", conn, trans))
+                        {
+                            cmd.Parameters.AddWithValue("@ID", selectedContractId);
+                            using (SqlDataReader reader = cmd.ExecuteReader())
+                            {
+                                if (!reader.Read()) throw new InvalidOperationException("The selected contract or inventory item no longer exists.");
+                                contractStatus = reader["ContractStatus"].ToString();
+                                installationStatus = reader["InstallationStatus"].ToString();
+                                if (contractStatus != "Active" && contractStatus != "Active - Delinquent")
+                                    throw new InvalidOperationException("Only active contracts can be repossessed.");
+                                if (installationStatus != "Installed")
+                                    throw new InvalidOperationException("Only an installed unit can be pulled out and returned to stock.");
+                                itemId = Convert.ToInt32(reader["ItemID"]);
+                                costPrice = reader["CostPrice"] == DBNull.Value ? 0m : Convert.ToDecimal(reader["CostPrice"]);
+                                lowStockThreshold = reader["LowStockThreshold"] == DBNull.Value ? 5 : Convert.ToInt32(reader["LowStockThreshold"]);
+                            }
+                        }
+
+                        int overdueCount;
+                        DateTime? oldestOverdue;
+                        decimal balanceWrittenOff;
+                        decimal penaltyBalance;
+                        using (SqlCommand cmd = new SqlCommand(@"SELECT COUNT(CASE WHEN DueDate < CAST(GETDATE() AS DATE)
+                                                                       AND AmountDue + PenaltyAmount > AmountPaid THEN 1 END) AS Missed,
+                                                                      MIN(CASE WHEN DueDate < CAST(GETDATE() AS DATE)
+                                                                                AND AmountDue + PenaltyAmount > AmountPaid THEN DueDate END) AS OldestDue,
+                                                                      COALESCE(SUM(CASE WHEN AmountDue + PenaltyAmount > AmountPaid
+                                                                                        THEN AmountDue + PenaltyAmount - AmountPaid ELSE 0 END), 0) AS BalanceDue,
+                                                                      COALESCE(SUM(CASE WHEN PenaltyAmount > CASE WHEN AmountPaid > AmountDue
+                                                                                                                 THEN AmountPaid - AmountDue ELSE 0 END
+                                                                                    THEN PenaltyAmount - CASE WHEN AmountPaid > AmountDue
+                                                                                                              THEN AmountPaid - AmountDue ELSE 0 END ELSE 0 END), 0) AS PenaltyBalance
+                                                               FROM dbo.InstallmentSchedule WITH (UPDLOCK, HOLDLOCK)
+                                                               WHERE ContractID = @ID AND Status NOT IN ('CANCELLED', 'WRITTEN OFF', 'RESTRUCTURED')", conn, trans))
+                        {
+                            cmd.Parameters.AddWithValue("@ID", selectedContractId);
+                            using (SqlDataReader reader = cmd.ExecuteReader())
+                            {
+                                reader.Read();
+                                overdueCount = Convert.ToInt32(reader["Missed"]);
+                                oldestOverdue = reader["OldestDue"] == DBNull.Value ? (DateTime?)null : Convert.ToDateTime(reader["OldestDue"]);
+                                balanceWrittenOff = Convert.ToDecimal(reader["BalanceDue"]);
+                                penaltyBalance = Convert.ToDecimal(reader["PenaltyBalance"]);
+                            }
+                        }
+                        int daysPastDue = oldestOverdue.HasValue ? (DateTime.Today - oldestOverdue.Value.Date).Days : 0;
+                        if (overdueCount < 2 || daysPastDue < 60)
+                            throw new InvalidOperationException("Repossession requires at least two unpaid overdue installments and an oldest due date at least 60 days past due.");
+
+                        using (SqlCommand cmd = new SqlCommand(@"SELECT COUNT(DISTINCT NoticeType) FROM dbo.ContractNotices
+                            WHERE ContractID = @ID AND NoticeType IN ('First Notice', 'Final Demand')", conn, trans))
+                        {
+                            cmd.Parameters.AddWithValue("@ID", selectedContractId);
+                            if (Convert.ToInt32(cmd.ExecuteScalar()) != 2)
+                                throw new InvalidOperationException("Log delivery of both the first notice and final demand before repossession.");
+                        }
+
+                        using (SqlCommand cmd = new SqlCommand("SELECT COUNT(*) FROM dbo.Inventory WITH (UPDLOCK, HOLDLOCK) WHERE SerialNumber = @Serial", conn, trans))
+                        {
+                            cmd.Parameters.AddWithValue("@Serial", serial);
+                            if (Convert.ToInt32(cmd.ExecuteScalar()) > 0)
+                                throw new InvalidOperationException("This serial number already exists in inventory.");
+                        }
+
+                        decimal previousPayments;
+                        using (SqlCommand cmd = new SqlCommand(@"SELECT COALESCE(SUM(CASE WHEN Amount > 0 THEN Amount ELSE 0 END), 0)
+                            FROM dbo.PaymentTransactions WITH (UPDLOCK, HOLDLOCK) WHERE ContractID = @ID", conn, trans))
+                        {
+                            cmd.Parameters.AddWithValue("@ID", selectedContractId);
+                            previousPayments = Convert.ToDecimal(cmd.ExecuteScalar());
+                        }
+
+                        int returnedItemId;
+                        int approved = condition.Contains("Needs Repair") ? 0 : 1;
+                        using (SqlCommand cmd = new SqlCommand(@"INSERT INTO dbo.Inventory
+                            (Brand, Model, UnitType, Horsepower, InverterStatus, SerialNumber, StockQty, CostPrice,
+                             CashPrice, InstallmentPrice, LowStockThreshold, IsSellingPriceApproved, ConditionStatus, RepossessedFromContractID)
+                            SELECT Brand, Model, UnitType, Horsepower, InverterStatus, @Serial, 1, @Cost,
+                                   @Price, 0, @Threshold, @Approved, @Condition, @ContractID
+                            FROM dbo.Inventory WHERE ItemID = @ItemID;
+                            SELECT CAST(SCOPE_IDENTITY() AS INT);", conn, trans))
+                        {
+                            cmd.Parameters.AddWithValue("@Serial", serial);
+                            cmd.Parameters.AddWithValue("@Cost", costPrice);
+                            cmd.Parameters.AddWithValue("@Price", resalePrice);
+                            cmd.Parameters.AddWithValue("@Threshold", lowStockThreshold);
+                            cmd.Parameters.AddWithValue("@Approved", approved);
+                            cmd.Parameters.AddWithValue("@Condition", condition);
+                            cmd.Parameters.AddWithValue("@ContractID", selectedContractId);
+                            cmd.Parameters.AddWithValue("@ItemID", itemId);
+                            object itemValue = cmd.ExecuteScalar();
+                            if (itemValue == null || itemValue == DBNull.Value)
+                                throw new InvalidOperationException("The recovered unit could not be added as separate inventory stock.");
+                            returnedItemId = Convert.ToInt32(itemValue);
+                        }
+
+                        using (SqlCommand cmd = new SqlCommand(@"UPDATE dbo.InstallmentSchedule
+                            SET Status = 'WRITTEN OFF',
+                                Remarks = LEFT(ISNULL(NULLIF(Remarks, '') + '; ', '') + 'Balance written off after physical repossession', 250)
+                            WHERE ContractID = @ID AND Status NOT IN ('PAID', 'CANCELLED', 'WRITTEN OFF', 'RESTRUCTURED')
+                              AND AmountDue + PenaltyAmount > AmountPaid", conn, trans))
+                        {
+                            cmd.Parameters.AddWithValue("@ID", selectedContractId);
+                            cmd.ExecuteNonQuery();
+                        }
+
+                        using (SqlCommand cmd = new SqlCommand(@"UPDATE dbo.SalesContracts
+                            SET ContractStatus = 'Repossessed', InstallationStatus = 'Repossessed', RemainingBalance = 0
+                            WHERE ContractID = @ID AND InstallationStatus = 'Installed'", conn, trans))
+                        {
+                            cmd.Parameters.AddWithValue("@ID", selectedContractId);
+                            if (cmd.ExecuteNonQuery() != 1) throw new InvalidOperationException("The contract changed while repossession was being recorded.");
+                        }
+
+                        using (SqlCommand cmd = new SqlCommand(@"INSERT INTO dbo.ContractManagementActions
+                            (ContractID, ActionType, Reason, PenaltyAmount, PreviousPaymentsReceived,
+                             BalanceWrittenOff, NewInventoryItemID, UnitSerialNumber, ResalePrice, ProcessedBy)
+                            VALUES (@ID, 'Repossession', @Reason, @Penalty, @Paid, @WrittenOff, @ItemID, @Serial, @Price, @User)", conn, trans))
+                        {
+                            cmd.Parameters.AddWithValue("@ID", selectedContractId);
+                            cmd.Parameters.AddWithValue("@Reason", reason);
+                            cmd.Parameters.AddWithValue("@Penalty", penaltyBalance);
+                            cmd.Parameters.AddWithValue("@Paid", previousPayments);
+                            cmd.Parameters.AddWithValue("@WrittenOff", balanceWrittenOff);
+                            cmd.Parameters.AddWithValue("@ItemID", returnedItemId);
+                            cmd.Parameters.AddWithValue("@Serial", serial);
+                            cmd.Parameters.AddWithValue("@Price", resalePrice);
+                            cmd.Parameters.AddWithValue("@User", UserSession.Username ?? "Admin");
+                            cmd.ExecuteNonQuery();
+                        }
+                        trans.Commit();
+                        DatabaseHelper.LogAudit("REPOSSESS_CONTRACT", "SalesContract", selectedContractId.ToString(),
+                            $"Past payments recorded={previousPayments:N2}; balance written off={balanceWrittenOff:N2}; item={returnedItemId}; serial={serial}; user={UserSession.Username}");
+                        MessageBox.Show($"Repossession recorded. Previous payments remain in the ledger (₱{previousPayments:N2}); unpaid balance written off: ₱{balanceWrittenOff:N2}. The separate recovered unit is Item #{returnedItemId}.",
+                            "Pull-Out Complete", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    }
+                    catch
+                    {
+                        trans.Rollback();
+                        throw;
+                    }
+                }
+            }
+        }
+    }
+}

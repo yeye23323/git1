@@ -1,0 +1,178 @@
+﻿using System;
+using System.Drawing;
+using System.Windows.Forms;
+
+namespace test1
+{
+    public partial class FormSystemSettings : Form
+    {
+        public event EventHandler SettingsSaved;
+
+        public FormSystemSettings()
+        {
+            InitializeComponent();
+        }
+
+        private void FormSystemSettings_Load(object sender, EventArgs e)
+        {
+            UiStyleHelper.ApplyCardBorder(cardInstallment);
+            UiStyleHelper.ApplyCardBorder(cardPolicy);
+            UiStyleHelper.ApplyCardBorder(cardCompany);
+            UiStyleHelper.ApplyCardBorder(pnlBottom);
+
+            cardPolicy.Margin = new Padding(0, 14, 0, 0);
+            cardCompany.Margin = new Padding(0, 14, 0, 0);
+
+            LoadSettings();
+            ApplyTheme(chkDarkMode.Checked);
+        }
+
+        private void LoadSettings()
+        {
+            DatabaseHelper.EnsureEnterpriseSchema();
+
+            DatabaseHelper.GetInstallmentDefaults(
+                out decimal dpPercent,
+                out int defaultTerms);
+
+            nudDpPercent.Value = Math.Min(nudDpPercent.Maximum, Math.Max(nudDpPercent.Minimum, dpPercent));
+            cmbDefaultPlan.Items.Clear();
+            var plans = DatabaseHelper.GetActiveInstallmentPlans();
+            int selectedIdx = 0;
+            for (int i = 0; i < plans.Count; i++)
+            {
+                cmbDefaultPlan.Items.Add(plans[i]);
+                if (plans[i].Months == defaultTerms)
+                    selectedIdx = i;
+            }
+            if (cmbDefaultPlan.Items.Count > 0)
+                cmbDefaultPlan.SelectedIndex = selectedIdx;
+
+            nudDefaultLowStock.Value = Math.Min(nudDefaultLowStock.Maximum, Math.Max(nudDefaultLowStock.Minimum, DatabaseHelper.GetDefaultLowStockThreshold()));
+
+            CompanyInfo company = DatabaseHelper.GetCompanyInfo();
+            txtCompanyName.Text = company.CompanyName;
+            txtCompanyTagline.Text = company.CompanyTagline;
+            txtCompanyAddress.Text = company.CompanyAddress;
+            txtCompanyContact.Text = company.CompanyContact;
+            txtReceiptFooter.Text = company.ReceiptFooterNote;
+        }
+
+        private void chkDarkMode_CheckedChanged(object sender, EventArgs e)
+        {
+            ApplyTheme(chkDarkMode.Checked);
+        }
+
+        private void ApplyTheme(bool darkMode)
+        {
+            Color pageColor = darkMode ? Color.FromArgb(35, 41, 50) : Color.FromArgb(240, 244, 250);
+            Color cardColor = darkMode ? Color.FromArgb(48, 56, 67) : Color.White;
+            Color inputColor = darkMode ? Color.FromArgb(59, 68, 80) : Color.White;
+            Color textColor = darkMode ? Color.FromArgb(232, 237, 244) : Color.FromArgb(30, 41, 59);
+            Color headingColor = darkMode ? Color.FromArgb(153, 190, 245) : Color.FromArgb(28, 61, 115);
+
+            BackColor = pageColor;
+            pnlScroll.BackColor = pageColor;
+            pnlCardsContainer.BackColor = pageColor;
+            cardInstallment.BackColor = cardColor;
+            cardPolicy.BackColor = cardColor;
+            cardCompany.BackColor = cardColor;
+            pnlBottom.BackColor = cardColor;
+
+            foreach (Control control in new Control[] { cardInstallment, cardPolicy, cardCompany })
+                ApplyControlTheme(control, darkMode, inputColor, textColor, headingColor);
+
+            chkDarkMode.ForeColor = textColor;
+            pnlBottom.Controls[0].BackColor = cardColor;
+            btnSaveSettings.BackColor = Color.FromArgb(28, 61, 115);
+            btnSaveSettings.ForeColor = Color.White;
+            btnReloadSettings.BackColor = darkMode ? Color.FromArgb(70, 80, 94) : SystemColors.Control;
+            btnReloadSettings.ForeColor = darkMode ? textColor : SystemColors.ControlText;
+        }
+
+        private void ApplyControlTheme(Control parent, bool darkMode, Color inputColor, Color textColor, Color headingColor)
+        {
+            foreach (Control control in parent.Controls)
+            {
+                if (control is Label)
+                {
+                    control.ForeColor = control == lblCardInstallment || control == lblCardPolicy || control == lblCardCompany
+                        ? headingColor
+                        : textColor;
+                }
+                else if (control is TextBox || control is NumericUpDown || control is ComboBox)
+                {
+                    control.BackColor = inputColor;
+                    control.ForeColor = textColor;
+                }
+
+                if (control.HasChildren)
+                    ApplyControlTheme(control, darkMode, inputColor, textColor, headingColor);
+            }
+        }
+
+        private void btnReloadSettings_Click(object sender, EventArgs e)
+        {
+            LoadSettings();
+        }
+
+        private void btnSaveSettings_Click(object sender, EventArgs e)
+        {
+            if (!UserSession.IsAdmin)
+            {
+                MessageBox.Show("Only Administrators can modify system settings.", "Access Denied", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            var selectedPlan = cmbDefaultPlan.SelectedItem as InstallmentPlanInfo;
+            if (selectedPlan == null)
+            {
+                MessageBox.Show("Please ensure at least one active Installment Plan exists in Master Data.", "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+            int defTerm = selectedPlan.Months;
+
+            if (string.IsNullOrWhiteSpace(txtCompanyName.Text))
+            {
+                MessageBox.Show("Company Name cannot be empty.", "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                txtCompanyName.Focus();
+                return;
+            }
+
+            DialogResult confirm = MessageBox.Show(
+                "Apply and save these installment, inventory, and company receipt settings?",
+                "Confirm Apply Changes",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Question);
+            if (confirm != DialogResult.Yes)
+                return;
+
+            try
+            {
+                DatabaseHelper.SaveInstallmentDefaults(nudDpPercent.Value, defTerm);
+                DatabaseHelper.SaveDefaultLowStockThreshold((int)nudDefaultLowStock.Value);
+
+                CompanyInfo company = DatabaseHelper.GetCompanyInfo();
+                company.CompanyName = txtCompanyName.Text.Trim();
+                company.CompanyTagline = txtCompanyTagline.Text.Trim();
+                company.CompanyAddress = txtCompanyAddress.Text.Trim();
+                company.CompanyContact = txtCompanyContact.Text.Trim();
+                company.ReceiptFooterNote = txtReceiptFooter.Text.Trim();
+                DatabaseHelper.SaveCompanyInfo(company);
+
+                DatabaseHelper.LogAudit(
+                    "UPDATE_SETTINGS",
+                    "SystemSettings",
+                    "Global",
+                    $"DP={nudDpPercent.Value:0.##}%, DefaultPlan={defTerm}mo ({selectedPlan.TotalInterestRate:0.##}% total), LowStock={nudDefaultLowStock.Value}");
+
+                SettingsSaved?.Invoke(this, EventArgs.Empty);
+                MessageBox.Show("Changes have been applied and saved successfully!", "Changes Applied", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Failed to save settings: " + ex.Message, "Database Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+    }
+}

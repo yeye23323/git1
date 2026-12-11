@@ -1,0 +1,715 @@
+﻿using System;
+using System.Data;
+using System.Data.SqlClient;
+using System.Drawing;
+using System.Windows.Forms;
+
+namespace test1
+{
+    public sealed class FormContractResolution : Form
+    {
+        private readonly DataGridView grid = new DataGridView();
+        private readonly TextBox txtReason = new TextBox();
+        private readonly TextBox txtSerial = new TextBox();
+        private readonly ComboBox cmbCondition = new ComboBox();
+        private readonly NumericUpDown nudReturnCredit = new NumericUpDown();
+        private readonly NumericUpDown nudResalePrice = new NumericUpDown();
+        private readonly Label lblInstructions = new Label();
+        private readonly Button btnSubmit = new Button();
+        private readonly Button btnReject = new Button();
+        private int selectedContractId;
+        private bool loading;
+
+        public FormContractResolution()
+        {
+            Text = "Cancellations and Customer Returns";
+            BackColor = Color.White;
+            Font = new Font("Segoe UI", 9F);
+            MinimumSize = new Size(900, 600);
+            BuildLayout();
+        }
+
+        private void BuildLayout()
+        {
+            Label title = new Label
+            {
+                Text = "Contract Cancellation / AC Return",
+                Font = new Font("Segoe UI", 14F, FontStyle.Bold),
+                ForeColor = Color.FromArgb(28, 61, 115),
+                Location = new Point(14, 12),
+                AutoSize = true
+            };
+            Controls.Add(title);
+
+            lblInstructions.Text = UserSession.IsAdmin
+                ? "Select an unresolved contract. Before installation: cancel and refund all recorded payments. After installation: inspect the returned unit, enter its credit, and process the balance/refund."
+                : "Submit a cancellation or return request with the customer's reason and return inspection details. An administrator must approve and process all financial changes.";
+            lblInstructions.Location = new Point(16, 43);
+            lblInstructions.Size = new Size(980, 38);
+            Controls.Add(lblInstructions);
+
+            grid.Location = new Point(14, 86);
+            grid.Size = new Size(1000, 245);
+            grid.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            grid.ReadOnly = true;
+            grid.AllowUserToAddRows = false;
+            grid.AllowUserToDeleteRows = false;
+            grid.MultiSelect = false;
+            grid.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            grid.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            grid.SelectionChanged += Grid_SelectionChanged;
+            Controls.Add(grid);
+
+            int top = 344;
+            AddLabel("Customer reason / admin notes:", 16, top);
+            txtReason.Location = new Point(205, top - 3);
+            txtReason.Size = new Size(610, 24);
+            txtReason.MaxLength = 500;
+            txtReason.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            Controls.Add(txtReason);
+
+            AddLabel("Returned unit condition:", 16, top + 39);
+            cmbCondition.DropDownStyle = ComboBoxStyle.DropDownList;
+            cmbCondition.Items.AddRange(new object[] { "Used - Inspected", "Needs Repair", "Refurbished" });
+            cmbCondition.SelectedIndex = 0;
+            cmbCondition.Location = new Point(205, top + 36);
+            cmbCondition.Size = new Size(210, 24);
+            cmbCondition.SelectedIndexChanged += (s, e) => UpdateInstructions();
+            Controls.Add(cmbCondition);
+
+            AddLabel("Returned unit serial #:", 450, top + 39);
+            txtSerial.Location = new Point(600, top + 36);
+            txtSerial.Size = new Size(215, 24);
+            txtSerial.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            Controls.Add(txtSerial);
+
+            AddLabel("Agreed return credit (₱):", 16, top + 79);
+            nudReturnCredit.DecimalPlaces = 2;
+            nudReturnCredit.Maximum = 100000000;
+            nudReturnCredit.ThousandsSeparator = true;
+            nudReturnCredit.Location = new Point(205, top + 76);
+            nudReturnCredit.Size = new Size(210, 24);
+            Controls.Add(nudReturnCredit);
+
+            AddLabel("Resale Selling Price (₱):", 450, top + 79);
+            nudResalePrice.DecimalPlaces = 2;
+            nudResalePrice.Maximum = 100000000;
+            nudResalePrice.ThousandsSeparator = true;
+            nudResalePrice.Location = new Point(600, top + 76);
+            nudResalePrice.Size = new Size(215, 24);
+            Controls.Add(nudResalePrice);
+
+            btnSubmit.Text = UserSession.IsAdmin ? "Approve && Process" : "Submit Request";
+            btnSubmit.Location = new Point(820, top + 117);
+            btnSubmit.Size = new Size(190, 36);
+            btnSubmit.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            btnSubmit.BackColor = Color.FromArgb(28, 61, 115);
+            btnSubmit.ForeColor = Color.White;
+            btnSubmit.FlatStyle = FlatStyle.Flat;
+            btnSubmit.Click += BtnSubmit_Click;
+            Controls.Add(btnSubmit);
+
+            btnReject.Text = "Reject Request";
+            btnReject.Location = new Point(660, top + 117);
+            btnReject.Size = new Size(150, 36);
+            btnReject.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            btnReject.Visible = UserSession.IsAdmin;
+            btnReject.Enabled = false;
+            btnReject.Click += BtnReject_Click;
+            Controls.Add(btnReject);
+
+            UpdateInstructions();
+            LoadCases();
+        }
+
+        private void AddLabel(string text, int x, int y)
+        {
+            Controls.Add(new Label { Text = text, Location = new Point(x, y), AutoSize = true });
+        }
+
+        private void UpdateInstructions()
+        {
+            bool installed = SelectedInstallationStatus() == "Installed";
+            bool needsUnitDetails = installed;
+            cmbCondition.Enabled = needsUnitDetails;
+            txtSerial.Enabled = needsUnitDetails;
+            nudReturnCredit.Enabled = needsUnitDetails;
+            nudResalePrice.Enabled = needsUnitDetails;
+            lblInstructions.Text = installed
+                ? "Installed sale: physically receive and inspect the AC first. Credit is applied to remaining installments; any excess is refunded. Remaining debt stays collectible."
+                : "Not installed: cancellation refunds all positive payments recorded on the contract and releases its stock reservation. Returned goods must be physically received first.";
+        }
+
+        private string SelectedInstallationStatus()
+        {
+            if (grid.CurrentRow == null || grid.CurrentRow.Cells["InstallationStatus"]?.Value == null)
+                return "";
+            return grid.CurrentRow.Cells["InstallationStatus"].Value.ToString();
+        }
+
+        private void Grid_SelectionChanged(object sender, EventArgs e)
+        {
+            if (loading || grid.CurrentRow == null) return;
+            try
+            {
+                selectedContractId = Convert.ToInt32(grid.CurrentRow.Cells["ContractID"].Value);
+                txtReason.Text = grid.CurrentRow.Cells["ResolutionStatus"].Value?.ToString() == "Pending Approval"
+                    ? grid.CurrentRow.Cells["Reason"].Value?.ToString() ?? ""
+                    : "";
+                string condition = grid.CurrentRow.Cells["ReturnCondition"].Value?.ToString();
+                if (!string.IsNullOrWhiteSpace(condition) && cmbCondition.Items.Contains(condition))
+                    cmbCondition.SelectedItem = condition;
+                string serial = grid.CurrentRow.Cells["ReturnSerialNumber"].Value?.ToString();
+                txtSerial.Text = serial ?? "";
+                SetNumeric(nudReturnCredit, grid.CurrentRow.Cells["AgreedReturnCredit"].Value);
+                SetNumeric(nudResalePrice, grid.CurrentRow.Cells["ResalePrice"].Value);
+                bool pending = grid.CurrentRow.Cells["ResolutionStatus"].Value?.ToString() == "Pending Approval";
+                btnSubmit.Text = UserSession.IsAdmin
+                    ? (pending ? "Approve && Process" : "Process Resolution")
+                    : (pending ? "Request Submitted" : "Submit Request");
+                btnSubmit.Enabled = UserSession.IsAdmin || !pending;
+                btnReject.Enabled = UserSession.IsAdmin && pending;
+                UpdateInstructions();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Could not load the selected contract request: " + ex.Message, "Selection Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private static void SetNumeric(NumericUpDown control, object value)
+        {
+            decimal amount = value == null || value == DBNull.Value ? 0m : Convert.ToDecimal(value);
+            control.Value = Math.Min(control.Maximum, Math.Max(control.Minimum, amount));
+        }
+
+        private void LoadCases()
+        {
+            loading = true;
+            try
+            {
+                using (SqlConnection conn = DatabaseHelper.GetConnection())
+                {
+                    conn.Open();
+                    string sql = @"SELECT c.ContractID, cust.FullName AS Customer, inv.Brand + ' ' + inv.Model AS Product,
+                                          c.ContractStatus, c.InstallationStatus,
+                                          COALESCE((SELECT SUM(CASE WHEN s.AmountDue > s.AmountPaid THEN s.AmountDue - s.AmountPaid ELSE 0 END)
+                                                    FROM InstallmentSchedule s WHERE s.ContractID = c.ContractID AND s.Status <> 'CANCELLED'), c.RemainingBalance) AS RemainingBalance,
+                                          r.ResolutionID, ISNULL(r.ResolutionStatus, 'Not Requested') AS ResolutionStatus,
+                                          r.ResolutionType, r.Reason, r.ReturnCondition, r.ReturnSerialNumber,
+                                          r.AgreedReturnCredit, r.ResalePrice
+                                   FROM SalesContracts c
+                                   INNER JOIN Customers cust ON c.CustomerID = cust.CustomerID
+                                   INNER JOIN Inventory inv ON c.ItemID = inv.ItemID
+                                   LEFT JOIN SalesContractResolutions r ON r.ContractID = c.ContractID
+                                   WHERE c.InstallationStatus IN ('Pending Installation', 'Installed')
+                                     AND (r.ResolutionID IS NULL OR r.ResolutionStatus IN ('Pending Approval', 'Rejected'))
+                                   ORDER BY CASE WHEN r.ResolutionStatus = 'Pending Approval' THEN 0 ELSE 1 END, c.ContractID DESC";
+                    DataTable table = new DataTable();
+                    using (SqlDataAdapter adapter = new SqlDataAdapter(sql, conn))
+                        adapter.Fill(table);
+                    grid.DataSource = table;
+                    foreach (string column in new[] { "ResolutionID", "ResolutionType", "Reason", "ReturnCondition", "ReturnSerialNumber", "AgreedReturnCredit", "ResalePrice" })
+                    {
+                        if (grid.Columns.Contains(column)) grid.Columns[column].Visible = false;
+                    }
+                    if (grid.Columns.Contains("RemainingBalance")) grid.Columns["RemainingBalance"].DefaultCellStyle.Format = "₱#,##0.00";
+                    if (grid.Columns.Contains("ContractID")) grid.Columns["ContractID"].HeaderText = "Contract #";
+                    if (grid.Columns.Contains("InstallationStatus")) grid.Columns["InstallationStatus"].HeaderText = "Install / Return Status";
+                    if (grid.Columns.Contains("ResolutionStatus")) grid.Columns["ResolutionStatus"].HeaderText = "Request";
+                    if (grid.Columns.Contains("RemainingBalance")) grid.Columns["RemainingBalance"].HeaderText = "Balance Due";
+                    selectedContractId = 0;
+                    if (grid.Rows.Count > 0)
+                    {
+                        grid.ClearSelection();
+                        grid.Rows[0].Selected = true;
+                        grid.CurrentCell = grid.Rows[0].Cells["ContractID"];
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Could not load cancellation and return cases: " + ex.Message, "Database Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            finally
+            {
+                loading = false;
+            }
+            if (grid.Rows.Count > 0) Grid_SelectionChanged(grid, EventArgs.Empty);
+            else
+            {
+                selectedContractId = 0;
+                btnSubmit.Enabled = false;
+                btnReject.Enabled = false;
+                lblInstructions.Text = "There are no unresolved contracts or pending requests.";
+            }
+        }
+
+        private void BtnSubmit_Click(object sender, EventArgs e)
+        {
+            if (selectedContractId <= 0)
+            {
+                MessageBox.Show("Select a contract first.", "Selection Required", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+            string reason = txtReason.Text.Trim();
+            if (string.IsNullOrWhiteSpace(reason))
+            {
+                MessageBox.Show("Enter the customer's reason or the inspection/approval notes.", "Reason Required", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                txtReason.Focus();
+                return;
+            }
+
+            bool installed = SelectedInstallationStatus() == "Installed";
+            string condition = cmbCondition.SelectedItem?.ToString();
+            string serial = txtSerial.Text.Trim();
+            decimal returnCredit = nudReturnCredit.Value;
+            decimal resalePrice = nudResalePrice.Value;
+            if (installed && string.IsNullOrWhiteSpace(serial))
+            {
+                MessageBox.Show("Record the physical unit's serial number after receiving it.", "Serial Number Required", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                txtSerial.Focus();
+                return;
+            }
+            if (installed && condition == "Needs Repair" && resalePrice > 0m)
+            {
+                MessageBox.Show("A unit needing repair cannot have an approved resale price. Enter 0; an admin can set the price after refurbishment.", "Invalid Resale Price", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+            if (installed && condition != "Needs Repair" && resalePrice <= 0m && UserSession.IsAdmin)
+            {
+                MessageBox.Show("Enter a positive resale price for an inspected or refurbished unit, or mark it Needs Repair.", "Resale Price Required", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            try
+            {
+                if (!UserSession.IsAdmin)
+                    CreateStaffRequest(reason, installed, condition, serial, returnCredit, resalePrice);
+                else
+                    ProcessResolution(reason, installed, condition, serial, returnCredit, resalePrice);
+                LoadCases();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Could not submit or process this resolution: " + ex.Message, "Resolution Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void CreateStaffRequest(string reason, bool installed, string condition, string serial, decimal credit, decimal resalePrice)
+        {
+            if (grid.CurrentRow.Cells["ResolutionStatus"].Value?.ToString() == "Pending Approval")
+            {
+                MessageBox.Show("This contract already has a request awaiting admin review.", "Request Pending", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+            using (SqlConnection conn = DatabaseHelper.GetConnection())
+            {
+                conn.Open();
+                using (SqlTransaction trans = conn.BeginTransaction())
+                {
+                    try
+                    {
+                        int resolutionId = 0;
+                        string resolutionStatus = null;
+                        using (SqlCommand find = new SqlCommand("SELECT ResolutionID, ResolutionStatus FROM SalesContractResolutions WITH (UPDLOCK, HOLDLOCK) WHERE ContractID = @ContractID", conn, trans))
+                        {
+                            find.Parameters.AddWithValue("@ContractID", selectedContractId);
+                            using (SqlDataReader reader = find.ExecuteReader())
+                            {
+                                if (reader.Read())
+                                {
+                                    resolutionId = Convert.ToInt32(reader["ResolutionID"]);
+                                    resolutionStatus = reader["ResolutionStatus"].ToString();
+                                }
+                            }
+                        }
+                        if (resolutionStatus == "Pending Approval" || resolutionStatus == "Processed")
+                            throw new InvalidOperationException("This contract already has a pending or processed resolution.");
+
+                        string sql = resolutionId == 0
+                            ? @"INSERT INTO SalesContractResolutions
+                                (ContractID, ResolutionType, ResolutionStatus, Reason, ReturnCondition, ReturnSerialNumber,
+                                 ResalePrice, AgreedReturnCredit, RequestedBy)
+                                VALUES (@ContractID, @Type, 'Pending Approval', @Reason, @Condition, @Serial, @Price, @Credit, @User)"
+                            : @"UPDATE SalesContractResolutions
+                                SET ResolutionType = @Type, ResolutionStatus = 'Pending Approval', Reason = @Reason,
+                                    ReturnCondition = @Condition, ReturnSerialNumber = @Serial, ResalePrice = @Price,
+                                    AgreedReturnCredit = @Credit, RequestedBy = @User, RequestedAt = GETDATE(),
+                                    ProcessedBy = NULL, ProcessedAt = NULL
+                                WHERE ResolutionID = @ID AND ResolutionStatus = 'Rejected'";
+                        using (SqlCommand cmd = new SqlCommand(sql, conn, trans))
+                        {
+                            cmd.Parameters.AddWithValue("@ContractID", selectedContractId);
+                            cmd.Parameters.AddWithValue("@Type", installed ? "Voluntary Return" : "Cancel Before Installation");
+                            cmd.Parameters.AddWithValue("@Reason", reason);
+                            cmd.Parameters.AddWithValue("@Condition", installed ? (object)condition : DBNull.Value);
+                            cmd.Parameters.AddWithValue("@Serial", installed ? (object)serial : DBNull.Value);
+                            cmd.Parameters.AddWithValue("@Price", installed ? (object)resalePrice : DBNull.Value);
+                            cmd.Parameters.AddWithValue("@Credit", installed ? (object)credit : DBNull.Value);
+                            cmd.Parameters.AddWithValue("@User", UserSession.Username ?? "Staff");
+                            if (resolutionId > 0) cmd.Parameters.AddWithValue("@ID", resolutionId);
+                            if (cmd.ExecuteNonQuery() != 1)
+                                throw new InvalidOperationException("The request could not be saved because its status changed. Refresh and retry.");
+                        }
+                        trans.Commit();
+                    }
+                    catch
+                    {
+                        trans.Rollback();
+                        throw;
+                    }
+                }
+            }
+            MessageBox.Show("Request submitted. The contract remains unchanged until an administrator processes it.", "Request Submitted", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+
+        private void BtnReject_Click(object sender, EventArgs e)
+        {
+            if (!UserSession.IsAdmin || selectedContractId <= 0 || grid.CurrentRow == null ||
+                grid.CurrentRow.Cells["ResolutionStatus"].Value?.ToString() != "Pending Approval")
+                return;
+
+            if (MessageBox.Show("Reject this request? No refund, account adjustment, or inventory change will be made.",
+                "Confirm Rejection", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes)
+                return;
+
+            try
+            {
+                using (SqlConnection conn = DatabaseHelper.GetConnection())
+                {
+                    conn.Open();
+                    using (SqlCommand cmd = new SqlCommand(@"UPDATE SalesContractResolutions
+                        SET ResolutionStatus = 'Rejected', ProcessedBy = @User, ProcessedAt = GETDATE()
+                        WHERE ContractID = @ContractID AND ResolutionStatus = 'Pending Approval'", conn))
+                    {
+                        cmd.Parameters.AddWithValue("@User", UserSession.Username ?? "Admin");
+                        cmd.Parameters.AddWithValue("@ContractID", selectedContractId);
+                        if (cmd.ExecuteNonQuery() != 1)
+                            throw new InvalidOperationException("The request status changed; refresh and try again.");
+                    }
+                }
+                DatabaseHelper.LogAudit("REJECT_CONTRACT_RESOLUTION", "SalesContract", selectedContractId.ToString(),
+                    $"Request rejected by {UserSession.Username} at {DateTime.Now:yyyy-MM-dd HH:mm:ss}");
+                LoadCases();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Could not reject request: " + ex.Message, "Resolution Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void ProcessResolution(string reason, bool installed, string condition, string serial, decimal returnCredit, decimal resalePrice)
+        {
+            if (!UserSession.IsAdmin)
+                throw new UnauthorizedAccessException("Only administrators can process refunds, return credits, or returned inventory.");
+
+            int contractId = selectedContractId;
+            decimal refundAmount = 0m;
+            decimal appliedCredit = 0m;
+            decimal remainingDebt = 0m;
+            int returnedItemId = 0;
+            string resolutionType;
+            string resultingStatus;
+
+            using (SqlConnection conn = DatabaseHelper.GetConnection())
+            {
+                conn.Open();
+                using (SqlTransaction trans = conn.BeginTransaction())
+                {
+                    try
+                    {
+                        string contractSql = @"SELECT c.ContractID, c.ItemID, c.ContractStatus, c.InstallationStatus, c.RemainingBalance,
+                                                     inv.Brand, inv.Model, inv.UnitType, inv.Horsepower, inv.InverterStatus,
+                                                            inv.LowStockThreshold
+                                                     FROM SalesContracts c WITH (UPDLOCK, HOLDLOCK)
+                                              INNER JOIN Inventory inv WITH (UPDLOCK, HOLDLOCK) ON c.ItemID = inv.ItemID
+                                              WHERE c.ContractID = @ContractID";
+                        int itemId;
+                        int threshold;
+                        int scheduleCount;
+                        object remainingValue;
+                        using (SqlCommand cmd = new SqlCommand(contractSql, conn, trans))
+                        {
+                            cmd.Parameters.AddWithValue("@ContractID", contractId);
+                            using (SqlDataReader reader = cmd.ExecuteReader())
+                            {
+                                if (!reader.Read()) throw new InvalidOperationException("The selected contract no longer exists.");
+                                itemId = Convert.ToInt32(reader["ItemID"]);
+                                string liveInstallStatus = reader["InstallationStatus"].ToString();
+                                if (liveInstallStatus != "Pending Installation" && liveInstallStatus != "Installed")
+                                    throw new InvalidOperationException("This contract is no longer eligible for cancellation or return.");
+                                installed = liveInstallStatus == "Installed";
+                                threshold = reader["LowStockThreshold"] == DBNull.Value ? 5 : Convert.ToInt32(reader["LowStockThreshold"]);
+                                remainingValue = reader["RemainingBalance"];
+                            }
+                        }
+
+                        string existingStatus;
+                        int existingResolutionId;
+                        using (SqlCommand cmd = new SqlCommand("SELECT ResolutionID, ResolutionStatus FROM SalesContractResolutions WITH (UPDLOCK, HOLDLOCK) WHERE ContractID = @ContractID", conn, trans))
+                        {
+                            cmd.Parameters.AddWithValue("@ContractID", contractId);
+                            using (SqlDataReader reader = cmd.ExecuteReader())
+                            {
+                                existingResolutionId = reader.Read() ? Convert.ToInt32(reader["ResolutionID"]) : 0;
+                                existingStatus = existingResolutionId > 0 ? reader["ResolutionStatus"].ToString() : "";
+                            }
+                        }
+                        if (existingStatus == "Processed")
+                            throw new InvalidOperationException("This contract already has a processed resolution.");
+                        if (existingResolutionId > 0 && existingStatus != "Pending Approval" && existingStatus != "Rejected")
+                            throw new InvalidOperationException("This contract has an existing resolution record that cannot be processed again.");
+
+                        resolutionType = installed ? "Voluntary Return" : "Cancel Before Installation";
+                        if (installed && string.IsNullOrWhiteSpace(serial))
+                            throw new InvalidOperationException("A physical serial number is required for an installed-unit return.");
+
+                        if (existingResolutionId == 0)
+                        {
+                            using (SqlCommand cmd = new SqlCommand(@"INSERT INTO SalesContractResolutions
+                                (ContractID, ResolutionType, ResolutionStatus, Reason, ReturnCondition, ReturnSerialNumber, ResalePrice, AgreedReturnCredit, RequestedBy)
+                                VALUES (@ContractID, @Type, 'Pending Approval', @Reason, @Condition, @Serial, @Price, @Credit, @User);
+                                SELECT CAST(SCOPE_IDENTITY() AS INT);", conn, trans))
+                            {
+                                cmd.Parameters.AddWithValue("@ContractID", contractId);
+                                cmd.Parameters.AddWithValue("@Type", resolutionType);
+                                cmd.Parameters.AddWithValue("@Reason", reason);
+                                cmd.Parameters.AddWithValue("@Condition", installed ? (object)condition : DBNull.Value);
+                                cmd.Parameters.AddWithValue("@Serial", installed ? (object)serial : DBNull.Value);
+                                cmd.Parameters.AddWithValue("@Price", installed ? (object)resalePrice : DBNull.Value);
+                                cmd.Parameters.AddWithValue("@Credit", installed ? (object)returnCredit : DBNull.Value);
+                                cmd.Parameters.AddWithValue("@User", UserSession.Username ?? "Admin");
+                                existingResolutionId = Convert.ToInt32(cmd.ExecuteScalar());
+                            }
+                        }
+                        else
+                        {
+                            using (SqlCommand cmd = new SqlCommand(@"UPDATE SalesContractResolutions
+                                SET ResolutionType = @Type, ResolutionStatus = 'Pending Approval', Reason = @Reason,
+                                    ReturnCondition = @Condition, ReturnSerialNumber = @Serial,
+                                    ResalePrice = @Price, AgreedReturnCredit = @Credit
+                                WHERE ResolutionID = @ID AND ResolutionStatus IN ('Pending Approval', 'Rejected')", conn, trans))
+                            {
+                                cmd.Parameters.AddWithValue("@ID", existingResolutionId);
+                                cmd.Parameters.AddWithValue("@Type", resolutionType);
+                                cmd.Parameters.AddWithValue("@Reason", reason);
+                                cmd.Parameters.AddWithValue("@Condition", installed ? (object)condition : DBNull.Value);
+                                cmd.Parameters.AddWithValue("@Serial", installed ? (object)serial : DBNull.Value);
+                                cmd.Parameters.AddWithValue("@Price", installed ? (object)resalePrice : DBNull.Value);
+                                cmd.Parameters.AddWithValue("@Credit", installed ? (object)returnCredit : DBNull.Value);
+                                if (cmd.ExecuteNonQuery() != 1) throw new InvalidOperationException("The pending request changed; reload and try again.");
+                            }
+                        }
+
+                        if (!installed)
+                        {
+                            using (SqlCommand cmd = new SqlCommand(@"SELECT COALESCE(SUM(CASE WHEN Amount > 0 THEN Amount ELSE 0 END), 0)
+                                                                         FROM PaymentTransactions WITH (UPDLOCK, HOLDLOCK)
+                                                                         WHERE ContractID = @ContractID", conn, trans))
+                            {
+                                cmd.Parameters.AddWithValue("@ContractID", contractId);
+                                refundAmount = Convert.ToDecimal(cmd.ExecuteScalar());
+                            }
+                            if (refundAmount > 0m)
+                                InsertAdjustment(conn, trans, contractId, -refundAmount, "Refund", "Full pre-install cancellation refund");
+                            using (SqlCommand cmd = new SqlCommand("UPDATE InstallmentSchedule SET Status = 'CANCELLED', Remarks = 'Contract cancelled; payments refunded' WHERE ContractID = @ContractID AND Status <> 'CANCELLED'", conn, trans))
+                            {
+                                cmd.Parameters.AddWithValue("@ContractID", contractId);
+                                cmd.ExecuteNonQuery();
+                            }
+                            using (SqlCommand cmd = new SqlCommand(@"UPDATE SalesContracts
+                                SET ContractStatus = 'Cancelled', InstallationStatus = 'Cancelled', RemainingBalance = 0
+                                WHERE ContractID = @ContractID AND InstallationStatus = 'Pending Installation'", conn, trans))
+                            {
+                                cmd.Parameters.AddWithValue("@ContractID", contractId);
+                                if (cmd.ExecuteNonQuery() != 1) throw new InvalidOperationException("The contract was changed by another user; reload and try again.");
+                            }
+                            remainingDebt = 0m;
+                            resultingStatus = "Cancelled";
+                        }
+                        else
+                        {
+                            if (condition != "Used - Inspected" && condition != "Needs Repair" && condition != "Refurbished")
+                                throw new InvalidOperationException("Choose a valid inspection condition.");
+                            if (condition == "Needs Repair" && resalePrice > 0m)
+                                throw new InvalidOperationException("A unit marked Needs Repair cannot be approved at a resale price.");
+                            if (condition != "Needs Repair" && resalePrice <= 0m)
+                                throw new InvalidOperationException("Enter a positive resale price for an inspected or refurbished unit.");
+                            using (SqlCommand cmd = new SqlCommand("SELECT COUNT(*) FROM Inventory WITH (UPDLOCK, HOLDLOCK) WHERE SerialNumber = @Serial", conn, trans))
+                            {
+                                cmd.Parameters.AddWithValue("@Serial", serial);
+                                if (Convert.ToInt32(cmd.ExecuteScalar()) > 0)
+                                    throw new InvalidOperationException("That serial number is already recorded in Inventory. Verify the unit serial before returning it.");
+                            }
+
+                            using (SqlCommand cmd = new SqlCommand(@"SELECT COUNT(*) FROM InstallmentSchedule WHERE ContractID = @ContractID", conn, trans))
+                            {
+                                cmd.Parameters.AddWithValue("@ContractID", contractId);
+                                scheduleCount = Convert.ToInt32(cmd.ExecuteScalar());
+                                if (scheduleCount > 0)
+                                {
+                                    using (SqlCommand balanceCmd = new SqlCommand(@"SELECT COALESCE(SUM(CASE WHEN AmountDue > AmountPaid THEN AmountDue - AmountPaid ELSE 0 END), 0)
+                                                                 FROM InstallmentSchedule WHERE ContractID = @ContractID AND Status <> 'CANCELLED'", conn, trans))
+                                    {
+                                        balanceCmd.Parameters.AddWithValue("@ContractID", contractId);
+                                        remainingDebt = Convert.ToDecimal(balanceCmd.ExecuteScalar());
+                                    }
+                                }
+                                else
+                                {
+                                    remainingDebt = remainingValue == DBNull.Value ? 0m : Convert.ToDecimal(remainingValue);
+                                }
+                            }
+
+                            appliedCredit = Math.Min(returnCredit, remainingDebt);
+                            refundAmount = Math.Max(0m, returnCredit - appliedCredit);
+                            decimal creditLeft = appliedCredit;
+                            if (scheduleCount > 0)
+                            {
+                                DataTable schedules = new DataTable();
+                                using (SqlCommand cmd = new SqlCommand(@"SELECT ScheduleID, AmountDue, AmountPaid
+                                    FROM InstallmentSchedule
+                                    WHERE ContractID = @ContractID AND Status <> 'CANCELLED' AND AmountDue > AmountPaid
+                                    ORDER BY MonthNumber", conn, trans))
+                                {
+                                    cmd.Parameters.AddWithValue("@ContractID", contractId);
+                                    using (SqlDataAdapter adapter = new SqlDataAdapter(cmd)) adapter.Fill(schedules);
+                                }
+                                foreach (DataRow schedule in schedules.Rows)
+                                {
+                                    if (creditLeft <= 0m) break;
+                                    int scheduleId = Convert.ToInt32(schedule["ScheduleID"]);
+                                    decimal due = Convert.ToDecimal(schedule["AmountDue"]);
+                                    decimal paid = Convert.ToDecimal(schedule["AmountPaid"]);
+                                    decimal allocated = Math.Min(creditLeft, due - paid);
+                                    decimal adjustedDue = due - allocated;
+                                    string status = adjustedDue <= paid ? "PAID" : (paid > 0m ? "PARTIAL" : "UNPAID");
+                                    using (SqlCommand cmd = new SqlCommand(@"UPDATE InstallmentSchedule
+                                        SET AmountDue = @Due, Status = @Status,
+                                            Remarks = LEFT(ISNULL(Remarks + '; ', '') + 'Adjusted by inspected return credit', 250)
+                                        WHERE ScheduleID = @ScheduleID", conn, trans))
+                                    {
+                                        cmd.Parameters.AddWithValue("@Due", adjustedDue);
+                                        cmd.Parameters.AddWithValue("@Status", status);
+                                        cmd.Parameters.AddWithValue("@ScheduleID", scheduleId);
+                                        cmd.ExecuteNonQuery();
+                                    }
+                                    creditLeft -= allocated;
+                                }
+                                if (creditLeft > 0m)
+                                    throw new InvalidOperationException("The return credit could not be fully allocated to the outstanding schedule.");
+                            }
+
+                            if (appliedCredit > 0m)
+                                InsertAdjustment(conn, trans, contractId, -appliedCredit, "Return Credit", "Applied to outstanding installment balance after unit inspection");
+                            if (refundAmount > 0m)
+                                InsertAdjustment(conn, trans, contractId, -refundAmount, "Refund", "Return credit exceeded the remaining balance");
+
+                            int approvedForSale = condition != "Needs Repair" && resalePrice > 0m ? 1 : 0;
+                            using (SqlCommand cmd = new SqlCommand(@"INSERT INTO Inventory
+                                (Brand, Model, UnitType, Horsepower, InverterStatus, SerialNumber, StockQty, CostPrice,
+                                 CashPrice, InstallmentPrice, LowStockThreshold, IsSellingPriceApproved, ConditionStatus, ReturnedFromContractID)
+                                SELECT Brand, Model, UnitType, Horsepower, InverterStatus, @Serial, 1, @Cost,
+                                       @Price, 0, ISNULL(LowStockThreshold, 5), @Approved, @Condition, @ContractID
+                                FROM Inventory WHERE ItemID = @ItemID;
+                                SELECT CAST(SCOPE_IDENTITY() AS INT);", conn, trans))
+                            {
+                                cmd.Parameters.AddWithValue("@Serial", serial);
+                                cmd.Parameters.AddWithValue("@Cost", returnCredit);
+                                cmd.Parameters.AddWithValue("@Price", resalePrice);
+                                cmd.Parameters.AddWithValue("@Approved", approvedForSale);
+                                cmd.Parameters.AddWithValue("@Condition", condition);
+                                cmd.Parameters.AddWithValue("@ContractID", contractId);
+                                cmd.Parameters.AddWithValue("@ItemID", itemId);
+                                object newItem = cmd.ExecuteScalar();
+                                if (newItem == null || newItem == DBNull.Value)
+                                    throw new InvalidOperationException("Could not create the returned unit's separate inventory record.");
+                                returnedItemId = Convert.ToInt32(newItem);
+                            }
+
+                            if (scheduleCount > 0)
+                            {
+                                using (SqlCommand cmd = new SqlCommand(@"SELECT COALESCE(SUM(CASE WHEN AmountDue > AmountPaid THEN AmountDue - AmountPaid ELSE 0 END), 0)
+                                    FROM InstallmentSchedule WHERE ContractID = @ContractID AND Status <> 'CANCELLED'", conn, trans))
+                                {
+                                    cmd.Parameters.AddWithValue("@ContractID", contractId);
+                                    remainingDebt = Convert.ToDecimal(cmd.ExecuteScalar());
+                                }
+                            }
+                            else
+                            {
+                                decimal currentBalance = remainingValue == DBNull.Value ? 0m : Convert.ToDecimal(remainingValue);
+                                remainingDebt = Math.Max(0m, currentBalance - appliedCredit);
+                            }
+                            using (SqlCommand cmd = new SqlCommand(@"UPDATE SalesContracts
+                                SET ContractStatus = CASE WHEN @Balance <= 0 THEN 'Completed' ELSE 'Active' END,
+                                    InstallationStatus = 'Returned', RemainingBalance = @Balance
+                                WHERE ContractID = @ContractID AND InstallationStatus = 'Installed'", conn, trans))
+                            {
+                                cmd.Parameters.AddWithValue("@Balance", remainingDebt);
+                                cmd.Parameters.AddWithValue("@ContractID", contractId);
+                                if (cmd.ExecuteNonQuery() != 1) throw new InvalidOperationException("The contract was changed by another user; reload and try again.");
+                            }
+                            resultingStatus = remainingDebt > 0m ? "Returned - Balance Due" : "Returned - Settled";
+                        }
+
+                        using (SqlCommand cmd = new SqlCommand(@"UPDATE SalesContractResolutions
+                            SET ResolutionStatus = 'Processed', Reason = @Reason,
+                                ReturnCondition = @Condition, ReturnSerialNumber = @Serial,
+                                ResalePrice = @Price, AgreedReturnCredit = @Credit,
+                                AppliedReturnCredit = @Applied, RefundAmount = @Refund,
+                                RemainingDebt = @Debt, ReturnedItemID = @ReturnedItemID,
+                                ProcessedBy = @User, ProcessedAt = GETDATE()
+                            WHERE ResolutionID = @ID AND ResolutionStatus = 'Pending Approval'", conn, trans))
+                        {
+                            cmd.Parameters.AddWithValue("@ID", existingResolutionId);
+                            cmd.Parameters.AddWithValue("@Reason", reason);
+                            cmd.Parameters.AddWithValue("@Condition", installed ? (object)condition : DBNull.Value);
+                            cmd.Parameters.AddWithValue("@Serial", installed ? (object)serial : DBNull.Value);
+                            cmd.Parameters.AddWithValue("@Price", installed ? (object)resalePrice : DBNull.Value);
+                            cmd.Parameters.AddWithValue("@Credit", installed ? (object)returnCredit : DBNull.Value);
+                            cmd.Parameters.AddWithValue("@Applied", appliedCredit);
+                            cmd.Parameters.AddWithValue("@Refund", refundAmount);
+                            cmd.Parameters.AddWithValue("@Debt", remainingDebt);
+                            cmd.Parameters.AddWithValue("@ReturnedItemID", returnedItemId > 0 ? (object)returnedItemId : DBNull.Value);
+                            cmd.Parameters.AddWithValue("@User", UserSession.Username ?? "Admin");
+                            if (cmd.ExecuteNonQuery() != 1) throw new InvalidOperationException("Could not complete the resolution record.");
+                        }
+                        trans.Commit();
+                    }
+                    catch
+                    {
+                        trans.Rollback();
+                        throw;
+                    }
+                }
+            }
+
+            DatabaseHelper.LogAudit(
+                installed ? "PROCESS_CUSTOMER_RETURN" : "CANCEL_PRE_INSTALL_CONTRACT",
+                "SalesContract",
+                contractId.ToString(),
+                $"Status={resultingStatus}; Reason={reason}; AppliedCredit=₱{appliedCredit:N2}; Refund=₱{refundAmount:N2}; RemainingDebt=₱{remainingDebt:N2}; ReturnedItemID={returnedItemId}; ProcessedBy={UserSession.Username}; At={DateTime.Now:yyyy-MM-dd HH:mm:ss}");
+            string resultMessage = installed
+                ? $"Return processed. Credit applied: ₱{appliedCredit:N2}; refund due: ₱{refundAmount:N2}; remaining balance: ₱{remainingDebt:N2}. Returned unit recorded as {condition} (Item #{returnedItemId})."
+                : $"Contract cancelled before installation. Full refund recorded: ₱{refundAmount:N2}. The stock reservation has been released.";
+            MessageBox.Show(resultMessage, "Resolution Complete", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+
+        private static void InsertAdjustment(SqlConnection conn, SqlTransaction trans, int contractId, decimal amount, string paymentType, string detail)
+        {
+            using (SqlCommand cmd = new SqlCommand(@"INSERT INTO PaymentTransactions
+                (ContractID, ScheduleID, PaymentDate, Amount, PaymentType, PaymentMethod, ReferenceReceipt, ReceivedBy)
+                VALUES (@ContractID, NULL, GETDATE(), @Amount, @Type, 'Account Adjustment', @Reference, @User)", conn, trans))
+            {
+                cmd.Parameters.AddWithValue("@ContractID", contractId);
+                cmd.Parameters.AddWithValue("@Amount", amount);
+                cmd.Parameters.AddWithValue("@Type", paymentType);
+                cmd.Parameters.AddWithValue("@Reference", $"{paymentType.Replace(' ', '-')}-{contractId}-{DateTime.Now:yyyyMMddHHmmss}");
+                cmd.Parameters.AddWithValue("@User", UserSession.FullName ?? "Admin");
+                cmd.ExecuteNonQuery();
+            }
+        }
+    }
+}

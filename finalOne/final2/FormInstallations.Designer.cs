@@ -18,6 +18,7 @@ namespace test1
         private void InitializeComponent()
         {
             this.pnlTop = new System.Windows.Forms.Panel();
+            this.btnViewCustomerId = new System.Windows.Forms.Button();
             this.btnRefresh = new System.Windows.Forms.Button();
             this.cmbFilterStatus = new System.Windows.Forms.ComboBox();
             this.lblFilter = new System.Windows.Forms.Label();
@@ -38,8 +39,8 @@ namespace test1
             this.colTech = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.pnlBottom = new System.Windows.Forms.Panel();
             this.btnConfirmInstalled = new System.Windows.Forms.Button();
-            this.cmbTechnician = new System.Windows.Forms.ComboBox();
             this.lblTech = new System.Windows.Forms.Label();
+            this.cmbTechnician = new System.Windows.Forms.ComboBox();
             this.pnlTop.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.dgvInstallations)).BeginInit();
             this.pnlBottom.SuspendLayout();
@@ -48,6 +49,7 @@ namespace test1
             // pnlTop
             // 
             this.pnlTop.BackColor = System.Drawing.Color.White;
+            this.pnlTop.Controls.Add(this.btnViewCustomerId);
             this.pnlTop.Controls.Add(this.btnRefresh);
             this.pnlTop.Controls.Add(this.cmbFilterStatus);
             this.pnlTop.Controls.Add(this.lblFilter);
@@ -56,19 +58,33 @@ namespace test1
             this.pnlTop.Controls.Add(this.lblSub);
             this.pnlTop.Dock = System.Windows.Forms.DockStyle.Top;
             this.pnlTop.Location = new System.Drawing.Point(0, 0);
-            this.pnlTop.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
             this.pnlTop.Name = "pnlTop";
-            this.pnlTop.Size = new System.Drawing.Size(1360, 98);
+            this.pnlTop.Size = new System.Drawing.Size(1020, 80);
             this.pnlTop.TabIndex = 0;
             this.pnlTop.Paint += new System.Windows.Forms.PaintEventHandler(this.pnlTop_Paint);
+            // 
+            // btnViewCustomerId
+            // 
+            this.btnViewCustomerId.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.btnViewCustomerId.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(28)))), ((int)(((byte)(61)))), ((int)(((byte)(115)))));
+            this.btnViewCustomerId.FlatAppearance.BorderSize = 0;
+            this.btnViewCustomerId.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnViewCustomerId.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnViewCustomerId.ForeColor = System.Drawing.Color.White;
+            this.btnViewCustomerId.Location = new System.Drawing.Point(786, 42);
+            this.btnViewCustomerId.Name = "btnViewCustomerId";
+            this.btnViewCustomerId.Size = new System.Drawing.Size(128, 25);
+            this.btnViewCustomerId.TabIndex = 7;
+            this.btnViewCustomerId.Text = "🪪 View Customer ID";
+            this.btnViewCustomerId.UseVisualStyleBackColor = false;
+            this.btnViewCustomerId.Click += new System.EventHandler(this.btnViewCustomerId_Click);
             // 
             // btnRefresh
             // 
             this.btnRefresh.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.btnRefresh.Location = new System.Drawing.Point(1227, 52);
-            this.btnRefresh.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
+            this.btnRefresh.Location = new System.Drawing.Point(920, 42);
             this.btnRefresh.Name = "btnRefresh";
-            this.btnRefresh.Size = new System.Drawing.Size(113, 31);
+            this.btnRefresh.Size = new System.Drawing.Size(85, 25);
             this.btnRefresh.TabIndex = 6;
             this.btnRefresh.Text = "🔄 Refresh";
             this.btnRefresh.UseVisualStyleBackColor = true;
@@ -82,39 +98,35 @@ namespace test1
             "Pending Installation (Not yet deducted)",
             "Installed / Completed",
             "All Records"});
-            this.cmbFilterStatus.Location = new System.Drawing.Point(653, 54);
-            this.cmbFilterStatus.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
+            this.cmbFilterStatus.Location = new System.Drawing.Point(490, 44);
             this.cmbFilterStatus.Name = "cmbFilterStatus";
-            this.cmbFilterStatus.Size = new System.Drawing.Size(319, 24);
+            this.cmbFilterStatus.Size = new System.Drawing.Size(240, 21);
             this.cmbFilterStatus.TabIndex = 5;
             this.cmbFilterStatus.SelectedIndexChanged += new System.EventHandler(this.cmbFilterStatus_SelectedIndexChanged);
             // 
             // lblFilter
             // 
             this.lblFilter.AutoSize = true;
-            this.lblFilter.Location = new System.Drawing.Point(587, 58);
-            this.lblFilter.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            this.lblFilter.Location = new System.Drawing.Point(440, 47);
             this.lblFilter.Name = "lblFilter";
-            this.lblFilter.Size = new System.Drawing.Size(47, 16);
+            this.lblFilter.Size = new System.Drawing.Size(40, 13);
             this.lblFilter.TabIndex = 4;
             this.lblFilter.Text = "Status:";
             // 
             // txtSearch
             // 
-            this.txtSearch.Location = new System.Drawing.Point(167, 54);
-            this.txtSearch.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
+            this.txtSearch.Location = new System.Drawing.Point(125, 44);
             this.txtSearch.Name = "txtSearch";
-            this.txtSearch.Size = new System.Drawing.Size(372, 22);
+            this.txtSearch.Size = new System.Drawing.Size(280, 20);
             this.txtSearch.TabIndex = 3;
             this.txtSearch.TextChanged += new System.EventHandler(this.txtSearch_TextChanged);
             // 
             // lblSearch
             // 
             this.lblSearch.AutoSize = true;
-            this.lblSearch.Location = new System.Drawing.Point(19, 58);
-            this.lblSearch.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            this.lblSearch.Location = new System.Drawing.Point(14, 47);
             this.lblSearch.Name = "lblSearch";
-            this.lblSearch.Size = new System.Drawing.Size(132, 16);
+            this.lblSearch.Size = new System.Drawing.Size(108, 13);
             this.lblSearch.TabIndex = 2;
             this.lblSearch.Text = "Search Name / Addr:";
             // 
@@ -123,10 +135,9 @@ namespace test1
             this.lblSub.AutoSize = true;
             this.lblSub.Font = new System.Drawing.Font("Segoe UI", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblSub.ForeColor = System.Drawing.Color.Gray;
-            this.lblSub.Location = new System.Drawing.Point(19, 34);
-            this.lblSub.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            this.lblSub.Location = new System.Drawing.Point(14, 28);
             this.lblSub.Name = "lblSub";
-            this.lblSub.Size = new System.Drawing.Size(0, 19);
+            this.lblSub.Size = new System.Drawing.Size(0, 13);
             this.lblSub.TabIndex = 1;
             // 
             // dgvInstallations
@@ -149,14 +160,13 @@ namespace test1
             this.colInstallDate,
             this.colTech});
             this.dgvInstallations.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.dgvInstallations.Location = new System.Drawing.Point(0, 98);
-            this.dgvInstallations.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
+            this.dgvInstallations.Location = new System.Drawing.Point(0, 80);
             this.dgvInstallations.MultiSelect = false;
             this.dgvInstallations.Name = "dgvInstallations";
             this.dgvInstallations.ReadOnly = true;
             this.dgvInstallations.RowHeadersWidth = 51;
             this.dgvInstallations.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.dgvInstallations.Size = new System.Drawing.Size(1360, 573);
+            this.dgvInstallations.Size = new System.Drawing.Size(1020, 465);
             this.dgvInstallations.TabIndex = 1;
             this.dgvInstallations.SelectionChanged += new System.EventHandler(this.dgvInstallations_SelectionChanged);
             // 
@@ -254,10 +264,9 @@ namespace test1
             this.pnlBottom.Controls.Add(this.cmbTechnician);
             this.pnlBottom.Controls.Add(this.lblTech);
             this.pnlBottom.Dock = System.Windows.Forms.DockStyle.Bottom;
-            this.pnlBottom.Location = new System.Drawing.Point(0, 671);
-            this.pnlBottom.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
+            this.pnlBottom.Location = new System.Drawing.Point(0, 545);
             this.pnlBottom.Name = "pnlBottom";
-            this.pnlBottom.Size = new System.Drawing.Size(1360, 86);
+            this.pnlBottom.Size = new System.Drawing.Size(1020, 70);
             this.pnlBottom.TabIndex = 2;
             // 
             // btnConfirmInstalled
@@ -268,46 +277,43 @@ namespace test1
             this.btnConfirmInstalled.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnConfirmInstalled.Font = new System.Drawing.Font("Segoe UI Semibold", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.btnConfirmInstalled.ForeColor = System.Drawing.Color.White;
-            this.btnConfirmInstalled.Location = new System.Drawing.Point(827, 18);
-            this.btnConfirmInstalled.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
+            this.btnConfirmInstalled.Location = new System.Drawing.Point(620, 15);
             this.btnConfirmInstalled.Name = "btnConfirmInstalled";
-            this.btnConfirmInstalled.Size = new System.Drawing.Size(513, 52);
+            this.btnConfirmInstalled.Size = new System.Drawing.Size(385, 42);
             this.btnConfirmInstalled.TabIndex = 2;
             this.btnConfirmInstalled.Text = "🔧  Confirm Installation && Deduct 1 Unit From Stock";
             this.btnConfirmInstalled.UseVisualStyleBackColor = false;
             this.btnConfirmInstalled.Click += new System.EventHandler(this.btnConfirmInstalled_Click);
             // 
-            // cmbTechnician
-            // 
-            this.cmbTechnician.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            this.cmbTechnician.FormattingEnabled = true;
-            this.cmbTechnician.Location = new System.Drawing.Point(220, 30);
-            this.cmbTechnician.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
-            this.cmbTechnician.Name = "cmbTechnician";
-            this.cmbTechnician.Size = new System.Drawing.Size(345, 24);
-            this.cmbTechnician.TabIndex = 1;
-            // 
             // lblTech
             // 
             this.lblTech.AutoSize = true;
             this.lblTech.Font = new System.Drawing.Font("Segoe UI Semibold", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblTech.Location = new System.Drawing.Point(27, 34);
-            this.lblTech.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            this.lblTech.Location = new System.Drawing.Point(20, 28);
             this.lblTech.Name = "lblTech";
-            this.lblTech.Size = new System.Drawing.Size(166, 20);
+            this.lblTech.Size = new System.Drawing.Size(130, 15);
             this.lblTech.TabIndex = 0;
             this.lblTech.Text = "Lead Technician Name:";
             // 
+            // cmbTechnician
+            // 
+            this.cmbTechnician.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cmbTechnician.FormattingEnabled = true;
+            this.cmbTechnician.Location = new System.Drawing.Point(165, 24);
+            this.cmbTechnician.Name = "cmbTechnician";
+            this.cmbTechnician.Size = new System.Drawing.Size(260, 21);
+            this.cmbTechnician.TabIndex = 1;
+            this.cmbTechnician.SelectedIndexChanged += new System.EventHandler(this.cmbTechnician_SelectedIndexChanged);
+            // 
             // FormInstallations
             // 
-            this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 16F);
+            this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(240)))), ((int)(((byte)(244)))), ((int)(((byte)(250)))));
-            this.ClientSize = new System.Drawing.Size(1360, 757);
+            this.ClientSize = new System.Drawing.Size(1020, 615);
             this.Controls.Add(this.dgvInstallations);
             this.Controls.Add(this.pnlBottom);
             this.Controls.Add(this.pnlTop);
-            this.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
             this.Name = "FormInstallations";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             this.Text = "AC Job Orders & Installations";
@@ -330,10 +336,9 @@ namespace test1
         private System.Windows.Forms.ComboBox cmbFilterStatus;
         private System.Windows.Forms.Label lblFilter;
         private System.Windows.Forms.Button btnRefresh;
+        private System.Windows.Forms.Button btnViewCustomerId;
         private System.Windows.Forms.DataGridView dgvInstallations;
         private System.Windows.Forms.Panel pnlBottom;
-        private System.Windows.Forms.Label lblTech;
-        private System.Windows.Forms.ComboBox cmbTechnician;
         private System.Windows.Forms.Button btnConfirmInstalled;
         private System.Windows.Forms.DataGridViewTextBoxColumn colContractID;
         private System.Windows.Forms.DataGridViewTextBoxColumn colCustomer;
@@ -346,5 +351,7 @@ namespace test1
         private System.Windows.Forms.DataGridViewTextBoxColumn colStatus;
         private System.Windows.Forms.DataGridViewTextBoxColumn colInstallDate;
         private System.Windows.Forms.DataGridViewTextBoxColumn colTech;
+        private System.Windows.Forms.ComboBox cmbTechnician;
+        private System.Windows.Forms.Label lblTech;
     }
 }

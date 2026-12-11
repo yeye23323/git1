@@ -1,0 +1,658 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "D:\\codeshi\\git\\git1\\finalOne\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{B70216F7-3E87-4000-86F9-98F6AE40672A}|final2\\final2.csproj|d:\\codeshi\\git\\git1\\finalone\\final2\\formdelinquencymanagement.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{B70216F7-3E87-4000-86F9-98F6AE40672A}|final2\\final2.csproj|solutionrelative:final2\\formdelinquencymanagement.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B70216F7-3E87-4000-86F9-98F6AE40672A}|final2\\final2.csproj|d:\\codeshi\\git\\git1\\finalone\\final2\\formpaymentlog.designer.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{B70216F7-3E87-4000-86F9-98F6AE40672A}|final2\\final2.csproj|solutionrelative:final2\\formpaymentlog.designer.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B70216F7-3E87-4000-86F9-98F6AE40672A}|final2\\final2.csproj|d:\\codeshi\\git\\git1\\finalone\\final2\\formnewsale.designer.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{B70216F7-3E87-4000-86F9-98F6AE40672A}|final2\\final2.csproj|solutionrelative:final2\\formnewsale.designer.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B70216F7-3E87-4000-86F9-98F6AE40672A}|final2\\final2.csproj|d:\\codeshi\\git\\git1\\finalone\\final2\\formpaymenttracker.designer.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{B70216F7-3E87-4000-86F9-98F6AE40672A}|final2\\final2.csproj|solutionrelative:final2\\formpaymenttracker.designer.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B70216F7-3E87-4000-86F9-98F6AE40672A}|final2\\final2.csproj|d:\\codeshi\\git\\git1\\finalone\\final2\\formfullsale.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{B70216F7-3E87-4000-86F9-98F6AE40672A}|final2\\final2.csproj|solutionrelative:final2\\formfullsale.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B70216F7-3E87-4000-86F9-98F6AE40672A}|final2\\final2.csproj|d:\\codeshi\\git\\git1\\finalone\\final2\\formnewsale.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{B70216F7-3E87-4000-86F9-98F6AE40672A}|final2\\final2.csproj|solutionrelative:final2\\formnewsale.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B70216F7-3E87-4000-86F9-98F6AE40672A}|final2\\final2.csproj|d:\\codeshi\\git\\git1\\finalone\\final2\\formmasterdata.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{B70216F7-3E87-4000-86F9-98F6AE40672A}|final2\\final2.csproj|solutionrelative:final2\\formmasterdata.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B70216F7-3E87-4000-86F9-98F6AE40672A}|final2\\final2.csproj|d:\\codeshi\\git\\git1\\finalone\\final2\\forminstallations.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form",
+      "RelativeMoniker": "D:0:0:{B70216F7-3E87-4000-86F9-98F6AE40672A}|final2\\final2.csproj|solutionrelative:final2\\forminstallations.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B70216F7-3E87-4000-86F9-98F6AE40672A}|final2\\final2.csproj|d:\\codeshi\\git\\git1\\finalone\\final2\\forminstallations.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{B70216F7-3E87-4000-86F9-98F6AE40672A}|final2\\final2.csproj|solutionrelative:final2\\forminstallations.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B70216F7-3E87-4000-86F9-98F6AE40672A}|final2\\final2.csproj|d:\\codeshi\\git\\git1\\finalone\\final2\\formsystemsettings.designer.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{B70216F7-3E87-4000-86F9-98F6AE40672A}|final2\\final2.csproj|solutionrelative:final2\\formsystemsettings.designer.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B70216F7-3E87-4000-86F9-98F6AE40672A}|final2\\final2.csproj|d:\\codeshi\\git\\git1\\finalone\\final2\\formcustomers.designer.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{B70216F7-3E87-4000-86F9-98F6AE40672A}|final2\\final2.csproj|solutionrelative:final2\\formcustomers.designer.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B70216F7-3E87-4000-86F9-98F6AE40672A}|final2\\final2.csproj|d:\\codeshi\\git\\git1\\finalone\\final2\\formsystemsettings.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{B70216F7-3E87-4000-86F9-98F6AE40672A}|final2\\final2.csproj|solutionrelative:final2\\formsystemsettings.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B70216F7-3E87-4000-86F9-98F6AE40672A}|final2\\final2.csproj|d:\\codeshi\\git\\git1\\finalone\\final2\\formpaymentlog.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{B70216F7-3E87-4000-86F9-98F6AE40672A}|final2\\final2.csproj|solutionrelative:final2\\formpaymentlog.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B70216F7-3E87-4000-86F9-98F6AE40672A}|final2\\final2.csproj|d:\\codeshi\\git\\git1\\finalone\\final2\\formpurchaseorders.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{B70216F7-3E87-4000-86F9-98F6AE40672A}|final2\\final2.csproj|solutionrelative:final2\\formpurchaseorders.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B70216F7-3E87-4000-86F9-98F6AE40672A}|final2\\final2.csproj|d:\\codeshi\\git\\git1\\finalone\\final2\\formcustomers.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{B70216F7-3E87-4000-86F9-98F6AE40672A}|final2\\final2.csproj|solutionrelative:final2\\formcustomers.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B70216F7-3E87-4000-86F9-98F6AE40672A}|final2\\final2.csproj|d:\\codeshi\\git\\git1\\finalone\\final2\\databasehelper.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{B70216F7-3E87-4000-86F9-98F6AE40672A}|final2\\final2.csproj|solutionrelative:final2\\databasehelper.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B70216F7-3E87-4000-86F9-98F6AE40672A}|final2\\final2.csproj|d:\\codeshi\\git\\git1\\finalone\\final2\\formusers.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form",
+      "RelativeMoniker": "D:0:0:{B70216F7-3E87-4000-86F9-98F6AE40672A}|final2\\final2.csproj|solutionrelative:final2\\formusers.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B70216F7-3E87-4000-86F9-98F6AE40672A}|final2\\final2.csproj|d:\\codeshi\\git\\git1\\finalone\\final2\\formsystemsettings.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form",
+      "RelativeMoniker": "D:0:0:{B70216F7-3E87-4000-86F9-98F6AE40672A}|final2\\final2.csproj|solutionrelative:final2\\formsystemsettings.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B70216F7-3E87-4000-86F9-98F6AE40672A}|final2\\final2.csproj|d:\\codeshi\\git\\git1\\finalone\\final2\\formpurchaseorders.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form",
+      "RelativeMoniker": "D:0:0:{B70216F7-3E87-4000-86F9-98F6AE40672A}|final2\\final2.csproj|solutionrelative:final2\\formpurchaseorders.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B70216F7-3E87-4000-86F9-98F6AE40672A}|final2\\final2.csproj|d:\\codeshi\\git\\git1\\finalone\\final2\\formpaymenttracker.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form",
+      "RelativeMoniker": "D:0:0:{B70216F7-3E87-4000-86F9-98F6AE40672A}|final2\\final2.csproj|solutionrelative:final2\\formpaymenttracker.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B70216F7-3E87-4000-86F9-98F6AE40672A}|final2\\final2.csproj|d:\\codeshi\\git\\git1\\finalone\\final2\\formpaymentlog.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form",
+      "RelativeMoniker": "D:0:0:{B70216F7-3E87-4000-86F9-98F6AE40672A}|final2\\final2.csproj|solutionrelative:final2\\formpaymentlog.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B70216F7-3E87-4000-86F9-98F6AE40672A}|final2\\final2.csproj|d:\\codeshi\\git\\git1\\finalone\\final2\\formnewsale.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form",
+      "RelativeMoniker": "D:0:0:{B70216F7-3E87-4000-86F9-98F6AE40672A}|final2\\final2.csproj|solutionrelative:final2\\formnewsale.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B70216F7-3E87-4000-86F9-98F6AE40672A}|final2\\final2.csproj|d:\\codeshi\\git\\git1\\finalone\\final2\\formmasterdata.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form",
+      "RelativeMoniker": "D:0:0:{B70216F7-3E87-4000-86F9-98F6AE40672A}|final2\\final2.csproj|solutionrelative:final2\\formmasterdata.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B70216F7-3E87-4000-86F9-98F6AE40672A}|final2\\final2.csproj|d:\\codeshi\\git\\git1\\finalone\\final2\\formmain.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form",
+      "RelativeMoniker": "D:0:0:{B70216F7-3E87-4000-86F9-98F6AE40672A}|final2\\final2.csproj|solutionrelative:final2\\formmain.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B70216F7-3E87-4000-86F9-98F6AE40672A}|final2\\final2.csproj|d:\\codeshi\\git\\git1\\finalone\\final2\\formlogin.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form",
+      "RelativeMoniker": "D:0:0:{B70216F7-3E87-4000-86F9-98F6AE40672A}|final2\\final2.csproj|solutionrelative:final2\\formlogin.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B70216F7-3E87-4000-86F9-98F6AE40672A}|final2\\final2.csproj|d:\\codeshi\\git\\git1\\finalone\\final2\\forminventory.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form",
+      "RelativeMoniker": "D:0:0:{B70216F7-3E87-4000-86F9-98F6AE40672A}|final2\\final2.csproj|solutionrelative:final2\\forminventory.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B70216F7-3E87-4000-86F9-98F6AE40672A}|final2\\final2.csproj|d:\\codeshi\\git\\git1\\finalone\\final2\\formfullsale.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form",
+      "RelativeMoniker": "D:0:0:{B70216F7-3E87-4000-86F9-98F6AE40672A}|final2\\final2.csproj|solutionrelative:final2\\formfullsale.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B70216F7-3E87-4000-86F9-98F6AE40672A}|final2\\final2.csproj|d:\\codeshi\\git\\git1\\finalone\\final2\\formdelinquencymanagement.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form",
+      "RelativeMoniker": "D:0:0:{B70216F7-3E87-4000-86F9-98F6AE40672A}|final2\\final2.csproj|solutionrelative:final2\\formdelinquencymanagement.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B70216F7-3E87-4000-86F9-98F6AE40672A}|final2\\final2.csproj|d:\\codeshi\\git\\git1\\finalone\\final2\\formcustomers.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form",
+      "RelativeMoniker": "D:0:0:{B70216F7-3E87-4000-86F9-98F6AE40672A}|final2\\final2.csproj|solutionrelative:final2\\formcustomers.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B70216F7-3E87-4000-86F9-98F6AE40672A}|final2\\final2.csproj|d:\\codeshi\\git\\git1\\finalone\\final2\\formmain.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{B70216F7-3E87-4000-86F9-98F6AE40672A}|final2\\final2.csproj|solutionrelative:final2\\formmain.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B70216F7-3E87-4000-86F9-98F6AE40672A}|final2\\final2.csproj|d:\\codeshi\\git\\git1\\finalone\\final2\\formfullsale.designer.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{B70216F7-3E87-4000-86F9-98F6AE40672A}|final2\\final2.csproj|solutionrelative:final2\\formfullsale.designer.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B70216F7-3E87-4000-86F9-98F6AE40672A}|final2\\final2.csproj|d:\\codeshi\\git\\git1\\finalone\\final2\\uistylehelper.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{B70216F7-3E87-4000-86F9-98F6AE40672A}|final2\\final2.csproj|solutionrelative:final2\\uistylehelper.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B70216F7-3E87-4000-86F9-98F6AE40672A}|final2\\final2.csproj|d:\\codeshi\\git\\git1\\finalone\\final2\\customeridphotohelper.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{B70216F7-3E87-4000-86F9-98F6AE40672A}|final2\\final2.csproj|solutionrelative:final2\\customeridphotohelper.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B70216F7-3E87-4000-86F9-98F6AE40672A}|final2\\final2.csproj|d:\\codeshi\\git\\git1\\finalone\\final2\\excelexporthelper.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{B70216F7-3E87-4000-86F9-98F6AE40672A}|final2\\final2.csproj|solutionrelative:final2\\excelexporthelper.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B70216F7-3E87-4000-86F9-98F6AE40672A}|final2\\final2.csproj|d:\\codeshi\\git\\git1\\finalone\\final2\\formlogin.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{B70216F7-3E87-4000-86F9-98F6AE40672A}|final2\\final2.csproj|solutionrelative:final2\\formlogin.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B70216F7-3E87-4000-86F9-98F6AE40672A}|final2\\final2.csproj|d:\\codeshi\\git\\git1\\finalone\\final2\\formpaymenttracker.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{B70216F7-3E87-4000-86F9-98F6AE40672A}|final2\\final2.csproj|solutionrelative:final2\\formpaymenttracker.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 5,
+          "Children": [
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{aa2115a1-9712-457b-9047-dbb71ca2cdd2}"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 4,
+              "Title": "FormFullSale.cs",
+              "DocumentMoniker": "D:\\codeshi\\git\\git1\\finalOne\\final2\\FormFullSale.cs",
+              "RelativeDocumentMoniker": "final2\\FormFullSale.cs",
+              "ToolTip": "D:\\codeshi\\git\\git1\\finalOne\\final2\\FormFullSale.cs",
+              "RelativeToolTip": "final2\\FormFullSale.cs",
+              "ViewState": "AgIAAFgBAAAAAAAAAAApwAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-11T18:51:24.587Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "FormPaymentTracker.Designer.cs",
+              "DocumentMoniker": "D:\\codeshi\\git\\git1\\finalOne\\final2\\FormPaymentTracker.Designer.cs",
+              "RelativeDocumentMoniker": "final2\\FormPaymentTracker.Designer.cs",
+              "ToolTip": "D:\\codeshi\\git\\git1\\finalOne\\final2\\FormPaymentTracker.Designer.cs",
+              "RelativeToolTip": "final2\\FormPaymentTracker.Designer.cs",
+              "ViewState": "AgIAACQAAAAAAAAAAAAMwM8BAABAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-11T19:51:54.298Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "FormNewSale.Designer.cs",
+              "DocumentMoniker": "D:\\codeshi\\git\\git1\\finalOne\\final2\\FormNewSale.Designer.cs",
+              "RelativeDocumentMoniker": "final2\\FormNewSale.Designer.cs",
+              "ToolTip": "D:\\codeshi\\git\\git1\\finalOne\\final2\\FormNewSale.Designer.cs",
+              "RelativeToolTip": "final2\\FormNewSale.Designer.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-11T18:46:11.062Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "FormPaymentLog.Designer.cs",
+              "DocumentMoniker": "D:\\codeshi\\git\\git1\\finalOne\\final2\\FormPaymentLog.Designer.cs",
+              "RelativeDocumentMoniker": "final2\\FormPaymentLog.Designer.cs",
+              "ToolTip": "D:\\codeshi\\git\\git1\\finalOne\\final2\\FormPaymentLog.Designer.cs",
+              "RelativeToolTip": "final2\\FormPaymentLog.Designer.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAArwAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-11T19:53:15.512Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "FormDelinquencyManagement.cs",
+              "DocumentMoniker": "D:\\codeshi\\git\\git1\\finalOne\\final2\\FormDelinquencyManagement.cs",
+              "RelativeDocumentMoniker": "final2\\FormDelinquencyManagement.cs",
+              "ToolTip": "D:\\codeshi\\git\\git1\\finalOne\\final2\\FormDelinquencyManagement.cs",
+              "RelativeToolTip": "final2\\FormDelinquencyManagement.cs",
+              "ViewState": "AgIAAKkCAAAAAAAAAAAlwAoFAAAYAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-11T19:55:12.616Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 5,
+              "Title": "FormNewSale.cs",
+              "DocumentMoniker": "D:\\codeshi\\git\\git1\\finalOne\\final2\\FormNewSale.cs",
+              "RelativeDocumentMoniker": "final2\\FormNewSale.cs",
+              "ToolTip": "D:\\codeshi\\git\\git1\\finalOne\\final2\\FormNewSale.cs",
+              "RelativeToolTip": "final2\\FormNewSale.cs",
+              "ViewState": "AgIAAHIBAAAAAAAAAAApwAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-11T18:46:10.687Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 6,
+              "Title": "FormMasterData.cs",
+              "DocumentMoniker": "D:\\codeshi\\git\\git1\\finalOne\\final2\\FormMasterData.cs",
+              "RelativeDocumentMoniker": "final2\\FormMasterData.cs",
+              "ToolTip": "D:\\codeshi\\git\\git1\\finalOne\\final2\\FormMasterData.cs",
+              "RelativeToolTip": "final2\\FormMasterData.cs",
+              "ViewState": "AgIAAOoFAAAAAAAAAAAkwAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-11T17:57:22.47Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%3"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 7,
+              "Title": "FormInstallations.cs [Design]",
+              "DocumentMoniker": "D:\\codeshi\\git\\git1\\finalOne\\final2\\FormInstallations.cs",
+              "RelativeDocumentMoniker": "final2\\FormInstallations.cs",
+              "ToolTip": "D:\\codeshi\\git\\git1\\finalOne\\final2\\FormInstallations.cs [Design]",
+              "RelativeToolTip": "final2\\FormInstallations.cs [Design]",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-11T18:46:50.91Z",
+              "EditorCaption": " [Design]",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 9,
+              "Title": "FormSystemSettings.Designer.cs",
+              "DocumentMoniker": "D:\\codeshi\\git\\git1\\finalOne\\final2\\FormSystemSettings.Designer.cs",
+              "RelativeDocumentMoniker": "final2\\FormSystemSettings.Designer.cs",
+              "ToolTip": "D:\\codeshi\\git\\git1\\finalOne\\final2\\FormSystemSettings.Designer.cs",
+              "RelativeToolTip": "final2\\FormSystemSettings.Designer.cs",
+              "ViewState": "AgIAABkAAAAAAAAAAAApwAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-11T19:32:09.495Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 10,
+              "Title": "FormCustomers.Designer.cs",
+              "DocumentMoniker": "D:\\codeshi\\git\\git1\\finalOne\\final2\\FormCustomers.Designer.cs",
+              "RelativeDocumentMoniker": "final2\\FormCustomers.Designer.cs",
+              "ToolTip": "D:\\codeshi\\git\\git1\\finalOne\\final2\\FormCustomers.Designer.cs",
+              "RelativeToolTip": "final2\\FormCustomers.Designer.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-11T19:39:02.494Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 8,
+              "Title": "FormInstallations.cs",
+              "DocumentMoniker": "D:\\codeshi\\git\\git1\\finalOne\\final2\\FormInstallations.cs",
+              "RelativeDocumentMoniker": "final2\\FormInstallations.cs",
+              "ToolTip": "D:\\codeshi\\git\\git1\\finalOne\\final2\\FormInstallations.cs",
+              "RelativeToolTip": "final2\\FormInstallations.cs",
+              "ViewState": "AgIAALYAAAAAAAAAAAASwBcBAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-11T21:26:25.885Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 11,
+              "Title": "FormSystemSettings.cs",
+              "DocumentMoniker": "D:\\codeshi\\git\\git1\\finalOne\\final2\\FormSystemSettings.cs",
+              "RelativeDocumentMoniker": "final2\\FormSystemSettings.cs",
+              "ToolTip": "D:\\codeshi\\git\\git1\\finalOne\\final2\\FormSystemSettings.cs",
+              "RelativeToolTip": "final2\\FormSystemSettings.cs",
+              "ViewState": "AgIAAAQAAAAAAAAAAAArwAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-11T19:32:09.28Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 12,
+              "Title": "FormPaymentLog.cs",
+              "DocumentMoniker": "D:\\codeshi\\git\\git1\\finalOne\\final2\\FormPaymentLog.cs",
+              "RelativeDocumentMoniker": "final2\\FormPaymentLog.cs",
+              "ToolTip": "D:\\codeshi\\git\\git1\\finalOne\\final2\\FormPaymentLog.cs",
+              "RelativeToolTip": "final2\\FormPaymentLog.cs",
+              "ViewState": "AgIAAF0AAAAAAAAAAAApwAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-11T19:53:40.246Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 13,
+              "Title": "FormPurchaseOrders.cs",
+              "DocumentMoniker": "D:\\codeshi\\git\\git1\\finalOne\\final2\\FormPurchaseOrders.cs",
+              "RelativeDocumentMoniker": "final2\\FormPurchaseOrders.cs",
+              "ToolTip": "D:\\codeshi\\git\\git1\\finalOne\\final2\\FormPurchaseOrders.cs",
+              "RelativeToolTip": "final2\\FormPurchaseOrders.cs",
+              "ViewState": "AgIAAIYDAAAAAAAAAAApwAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-11T19:41:00.436Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 14,
+              "Title": "FormCustomers.cs",
+              "DocumentMoniker": "D:\\codeshi\\git\\git1\\finalOne\\final2\\FormCustomers.cs",
+              "RelativeDocumentMoniker": "final2\\FormCustomers.cs",
+              "ToolTip": "D:\\codeshi\\git\\git1\\finalOne\\final2\\FormCustomers.cs",
+              "RelativeToolTip": "final2\\FormCustomers.cs",
+              "ViewState": "AgIAAIwAAAAAAAAAAAASwAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-11T19:39:02.372Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 15,
+              "Title": "DatabaseHelper.cs",
+              "DocumentMoniker": "D:\\codeshi\\git\\git1\\finalOne\\final2\\DatabaseHelper.cs",
+              "RelativeDocumentMoniker": "final2\\DatabaseHelper.cs",
+              "ToolTip": "D:\\codeshi\\git\\git1\\finalOne\\final2\\DatabaseHelper.cs",
+              "RelativeToolTip": "final2\\DatabaseHelper.cs",
+              "ViewState": "AgIAAM0BAAAAAAAAAAAQwAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-11T19:38:42.075Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 16,
+              "Title": "FormUsers.cs [Design]",
+              "DocumentMoniker": "D:\\codeshi\\git\\git1\\finalOne\\final2\\FormUsers.cs",
+              "RelativeDocumentMoniker": "final2\\FormUsers.cs",
+              "ToolTip": "D:\\codeshi\\git\\git1\\finalOne\\final2\\FormUsers.cs [Design]",
+              "RelativeToolTip": "final2\\FormUsers.cs [Design]",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-11T18:47:54.356Z",
+              "EditorCaption": " [Design]",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 32,
+              "Title": "CustomerIdPhotoHelper.cs",
+              "DocumentMoniker": "D:\\codeshi\\git\\git1\\finalOne\\final2\\CustomerIdPhotoHelper.cs",
+              "RelativeDocumentMoniker": "final2\\CustomerIdPhotoHelper.cs",
+              "ToolTip": "D:\\codeshi\\git\\git1\\finalOne\\final2\\CustomerIdPhotoHelper.cs",
+              "RelativeToolTip": "final2\\CustomerIdPhotoHelper.cs",
+              "ViewState": "AgIAAGMBAAAAAAAAAABBwAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-11T19:41:00.186Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 33,
+              "Title": "ExcelExportHelper.cs",
+              "DocumentMoniker": "D:\\codeshi\\git\\git1\\finalOne\\final2\\ExcelExportHelper.cs",
+              "RelativeDocumentMoniker": "final2\\ExcelExportHelper.cs",
+              "ToolTip": "D:\\codeshi\\git\\git1\\finalOne\\final2\\ExcelExportHelper.cs",
+              "RelativeToolTip": "final2\\ExcelExportHelper.cs",
+              "ViewState": "AgIAAH4BAAAAAAAAAABBwAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-11T19:41:00.32Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 34,
+              "Title": "FormLogin.cs",
+              "DocumentMoniker": "D:\\codeshi\\git\\git1\\finalOne\\final2\\FormLogin.cs",
+              "RelativeDocumentMoniker": "final2\\FormLogin.cs",
+              "ToolTip": "D:\\codeshi\\git\\git1\\finalOne\\final2\\FormLogin.cs",
+              "RelativeToolTip": "final2\\FormLogin.cs",
+              "ViewState": "AgIAAAkAAAAAAAAAAIBJwAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-11T19:41:38.158Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 35,
+              "Title": "FormPaymentTracker.cs",
+              "DocumentMoniker": "D:\\codeshi\\git\\git1\\finalOne\\final2\\FormPaymentTracker.cs",
+              "RelativeDocumentMoniker": "final2\\FormPaymentTracker.cs",
+              "ToolTip": "D:\\codeshi\\git\\git1\\finalOne\\final2\\FormPaymentTracker.cs",
+              "RelativeToolTip": "final2\\FormPaymentTracker.cs",
+              "ViewState": "AgIAAH0BAAAAAAAAAABBwAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-11T19:51:54.172Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 31,
+              "Title": "UiStyleHelper.cs",
+              "DocumentMoniker": "D:\\codeshi\\git\\git1\\finalOne\\final2\\UiStyleHelper.cs",
+              "RelativeDocumentMoniker": "final2\\UiStyleHelper.cs",
+              "ToolTip": "D:\\codeshi\\git\\git1\\finalOne\\final2\\UiStyleHelper.cs",
+              "RelativeToolTip": "final2\\UiStyleHelper.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAIBJwAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-11T19:38:41.946Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 30,
+              "Title": "FormFullSale.Designer.cs",
+              "DocumentMoniker": "D:\\codeshi\\git\\git1\\finalOne\\final2\\FormFullSale.Designer.cs",
+              "RelativeDocumentMoniker": "final2\\FormFullSale.Designer.cs",
+              "ToolTip": "D:\\codeshi\\git\\git1\\finalOne\\final2\\FormFullSale.Designer.cs",
+              "RelativeToolTip": "final2\\FormFullSale.Designer.cs",
+              "ViewState": "AgIAAA0AAAAAAAAAAIBJwAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-11T18:52:11.16Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 17,
+              "Title": "FormSystemSettings.cs [Design]",
+              "DocumentMoniker": "D:\\codeshi\\git\\git1\\finalOne\\final2\\FormSystemSettings.cs",
+              "RelativeDocumentMoniker": "final2\\FormSystemSettings.cs",
+              "ToolTip": "D:\\codeshi\\git\\git1\\finalOne\\final2\\FormSystemSettings.cs [Design]",
+              "RelativeToolTip": "final2\\FormSystemSettings.cs [Design]",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-11T18:47:39.042Z",
+              "EditorCaption": " [Design]",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 18,
+              "Title": "FormPurchaseOrders.cs [Design]",
+              "DocumentMoniker": "D:\\codeshi\\git\\git1\\finalOne\\final2\\FormPurchaseOrders.cs",
+              "RelativeDocumentMoniker": "final2\\FormPurchaseOrders.cs",
+              "ToolTip": "D:\\codeshi\\git\\git1\\finalOne\\final2\\FormPurchaseOrders.cs [Design]",
+              "RelativeToolTip": "final2\\FormPurchaseOrders.cs [Design]",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-11T18:47:35.513Z",
+              "EditorCaption": " [Design]",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 19,
+              "Title": "FormPaymentTracker.cs [Design]",
+              "DocumentMoniker": "D:\\codeshi\\git\\git1\\finalOne\\final2\\FormPaymentTracker.cs",
+              "RelativeDocumentMoniker": "final2\\FormPaymentTracker.cs",
+              "ToolTip": "D:\\codeshi\\git\\git1\\finalOne\\final2\\FormPaymentTracker.cs [Design]",
+              "RelativeToolTip": "final2\\FormPaymentTracker.cs [Design]",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-11T18:47:27.866Z",
+              "EditorCaption": " [Design]",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 20,
+              "Title": "FormPaymentLog.cs [Design]",
+              "DocumentMoniker": "D:\\codeshi\\git\\git1\\finalOne\\final2\\FormPaymentLog.cs",
+              "RelativeDocumentMoniker": "final2\\FormPaymentLog.cs",
+              "ToolTip": "D:\\codeshi\\git\\git1\\finalOne\\final2\\FormPaymentLog.cs [Design]",
+              "RelativeToolTip": "final2\\FormPaymentLog.cs [Design]",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-11T18:47:24.939Z",
+              "EditorCaption": " [Design]",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 21,
+              "Title": "FormNewSale.cs [Design]",
+              "DocumentMoniker": "D:\\codeshi\\git\\git1\\finalOne\\final2\\FormNewSale.cs",
+              "RelativeDocumentMoniker": "final2\\FormNewSale.cs",
+              "ToolTip": "D:\\codeshi\\git\\git1\\finalOne\\final2\\FormNewSale.cs [Design]",
+              "RelativeToolTip": "final2\\FormNewSale.cs [Design]",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-11T18:47:10.999Z",
+              "EditorCaption": " [Design]",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 22,
+              "Title": "FormMasterData.cs [Design]",
+              "DocumentMoniker": "D:\\codeshi\\git\\git1\\finalOne\\final2\\FormMasterData.cs",
+              "RelativeDocumentMoniker": "final2\\FormMasterData.cs",
+              "ToolTip": "D:\\codeshi\\git\\git1\\finalOne\\final2\\FormMasterData.cs [Design]",
+              "RelativeToolTip": "final2\\FormMasterData.cs [Design]",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-11T18:47:08.768Z",
+              "EditorCaption": " [Design]",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 24,
+              "Title": "FormLogin.cs [Design]",
+              "DocumentMoniker": "D:\\codeshi\\git\\git1\\finalOne\\final2\\FormLogin.cs",
+              "RelativeDocumentMoniker": "final2\\FormLogin.cs",
+              "ToolTip": "D:\\codeshi\\git\\git1\\finalOne\\final2\\FormLogin.cs [Design]",
+              "RelativeToolTip": "final2\\FormLogin.cs [Design]",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-11T18:47:03.176Z",
+              "EditorCaption": " [Design]",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 25,
+              "Title": "FormInventory.cs [Design]",
+              "DocumentMoniker": "D:\\codeshi\\git\\git1\\finalOne\\final2\\FormInventory.cs",
+              "RelativeDocumentMoniker": "final2\\FormInventory.cs",
+              "ToolTip": "D:\\codeshi\\git\\git1\\finalOne\\final2\\FormInventory.cs [Design]",
+              "RelativeToolTip": "final2\\FormInventory.cs [Design]",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-11T18:46:58.777Z",
+              "EditorCaption": " [Design]",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 26,
+              "Title": "FormFullSale.cs [Design]",
+              "DocumentMoniker": "D:\\codeshi\\git\\git1\\finalOne\\final2\\FormFullSale.cs",
+              "RelativeDocumentMoniker": "final2\\FormFullSale.cs",
+              "ToolTip": "D:\\codeshi\\git\\git1\\finalOne\\final2\\FormFullSale.cs [Design]",
+              "RelativeToolTip": "final2\\FormFullSale.cs [Design]",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-11T18:46:41.108Z",
+              "EditorCaption": " [Design]",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 23,
+              "Title": "FormMain.cs [Design]",
+              "DocumentMoniker": "D:\\codeshi\\git\\git1\\finalOne\\final2\\FormMain.cs",
+              "RelativeDocumentMoniker": "final2\\FormMain.cs",
+              "ToolTip": "D:\\codeshi\\git\\git1\\finalOne\\final2\\FormMain.cs [Design]",
+              "RelativeToolTip": "final2\\FormMain.cs [Design]",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-11T18:14:45.811Z",
+              "EditorCaption": " [Design]",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 28,
+              "Title": "FormCustomers.cs [Design]",
+              "DocumentMoniker": "D:\\codeshi\\git\\git1\\finalOne\\final2\\FormCustomers.cs",
+              "RelativeDocumentMoniker": "final2\\FormCustomers.cs",
+              "ToolTip": "D:\\codeshi\\git\\git1\\finalOne\\final2\\FormCustomers.cs [Design]",
+              "RelativeToolTip": "final2\\FormCustomers.cs [Design]",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-11T18:46:28.697Z",
+              "EditorCaption": " [Design]",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 27,
+              "Title": "FormDelinquencyManagement.cs [Design]",
+              "DocumentMoniker": "D:\\codeshi\\git\\git1\\finalOne\\final2\\FormDelinquencyManagement.cs",
+              "RelativeDocumentMoniker": "final2\\FormDelinquencyManagement.cs",
+              "ToolTip": "D:\\codeshi\\git\\git1\\finalOne\\final2\\FormDelinquencyManagement.cs [Design]",
+              "RelativeToolTip": "final2\\FormDelinquencyManagement.cs [Design]",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-11T18:14:50.623Z",
+              "EditorCaption": " [Design]",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 29,
+              "Title": "FormMain.cs",
+              "DocumentMoniker": "D:\\codeshi\\git\\git1\\finalOne\\final2\\FormMain.cs",
+              "RelativeDocumentMoniker": "final2\\FormMain.cs",
+              "ToolTip": "D:\\codeshi\\git\\git1\\finalOne\\final2\\FormMain.cs",
+              "RelativeToolTip": "final2\\FormMain.cs",
+              "ViewState": "AgIAABoBAAAAAAAAAABBwAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-11T17:57:22.55Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%3"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

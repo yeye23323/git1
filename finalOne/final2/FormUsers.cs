@@ -14,7 +14,11 @@ namespace test1
 
         private void FormUsers_Load(object sender, EventArgs e)
         {
-            cmbRole.SelectedIndex = 1; // Default to Staff/Cashier
+            try { DatabaseHelper.EnsureEnterpriseSchema(); } catch { }
+            UiStyleHelper.StyleAllDataGridViews(this);
+            UiStyleHelper.ApplyCardBorder(grpUserDetails);
+            UiStyleHelper.ApplyCardBorder(grpUsersList);
+            cmbRole.SelectedIndex = 1; // Default to Staff
             LoadUsers();
         }
 
@@ -27,6 +31,7 @@ namespace test1
                     conn.Open();
                     string query = @"SELECT UserID, Username, FullName, Role, IsActive, CreatedAt 
                                      FROM Users
+                                     WHERE Role IN ('Admin', 'Staff', 'Staff/Cashier')
                                      ORDER BY Role, Username";
                     SqlDataAdapter da = new SqlDataAdapter(query, conn);
                     DataTable dt = new DataTable();
@@ -55,7 +60,9 @@ namespace test1
                 DataRow row = ((DataRowView)dgvUsers.Rows[e.RowIndex].DataBoundItem).Row;
                 txtUsername.Text = row["Username"]?.ToString();
                 txtFullName.Text = row["FullName"]?.ToString();
-                cmbRole.Text = row["Role"]?.ToString();
+                string roleValue = row["Role"]?.ToString();
+                if (roleValue == "Staff/Cashier") roleValue = "Staff";
+                cmbRole.Text = roleValue;
                 chkIsActive.Checked = Convert.ToBoolean(row["IsActive"]);
 
                 txtPassword.Clear();
