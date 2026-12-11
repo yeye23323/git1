@@ -8,9 +8,9 @@ namespace test1
     {
         // Universal connection string for local Microsoft SQL Server Express
         // cian string pc
-        //public static string ConnectionString = @"Server=DESKTOP-TJJ99FG\SQLEXPRESS;Database=RAC_DB;Integrated Security=True;TrustServerCertificate=True;";
+        public static string ConnectionString = @"Server=DESKTOP-TJJ99FG\SQLEXPRESS;Database=RAC_DB;Integrated Security=True;TrustServerCertificate=True;";
         //// ren laptop
-        public static string ConnectionString = @"Server=localhost\SQLEXPRESS01;Database=RAC_DB;Integrated Security=True;TrustServerCertificate=True;";
+        //public static string ConnectionString = @"Server=localhost\SQLEXPRESS01;Database=RAC_DB;Integrated Security=True;TrustServerCertificate=True;";
         public static SqlConnection GetConnection()
         {
             return new SqlConnection(ConnectionString);

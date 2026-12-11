@@ -1,0 +1,161 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "D:\\cian\\git1\\finalOne\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{B70216F7-3E87-4000-86F9-98F6AE40672A}|final2\\final2.csproj|d:\\cian\\git1\\finalone\\final2\\pdfreceipthelper.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{B70216F7-3E87-4000-86F9-98F6AE40672A}|final2\\final2.csproj|solutionrelative:final2\\pdfreceipthelper.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B70216F7-3E87-4000-86F9-98F6AE40672A}|final2\\final2.csproj|d:\\cian\\git1\\finalone\\final2\\formpurchaseorders.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{B70216F7-3E87-4000-86F9-98F6AE40672A}|final2\\final2.csproj|solutionrelative:final2\\formpurchaseorders.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B70216F7-3E87-4000-86F9-98F6AE40672A}|final2\\final2.csproj|d:\\cian\\git1\\finalone\\final2\\formpurchaseorders.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form",
+      "RelativeMoniker": "D:0:0:{B70216F7-3E87-4000-86F9-98F6AE40672A}|final2\\final2.csproj|solutionrelative:final2\\formpurchaseorders.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B70216F7-3E87-4000-86F9-98F6AE40672A}|final2\\final2.csproj|d:\\cian\\git1\\finalone\\final2\\formmain.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form",
+      "RelativeMoniker": "D:0:0:{B70216F7-3E87-4000-86F9-98F6AE40672A}|final2\\final2.csproj|solutionrelative:final2\\formmain.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B70216F7-3E87-4000-86F9-98F6AE40672A}|final2\\final2.csproj|d:\\cian\\git1\\finalone\\final2\\databasehelper.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{B70216F7-3E87-4000-86F9-98F6AE40672A}|final2\\final2.csproj|solutionrelative:final2\\databasehelper.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B70216F7-3E87-4000-86F9-98F6AE40672A}|final2\\final2.csproj|d:\\cian\\git1\\finalone\\final2\\formfullsale.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form",
+      "RelativeMoniker": "D:0:0:{B70216F7-3E87-4000-86F9-98F6AE40672A}|final2\\final2.csproj|solutionrelative:final2\\formfullsale.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B70216F7-3E87-4000-86F9-98F6AE40672A}|final2\\final2.csproj|d:\\cian\\git1\\finalone\\final2\\formmain.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{B70216F7-3E87-4000-86F9-98F6AE40672A}|final2\\final2.csproj|solutionrelative:final2\\formmain.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B70216F7-3E87-4000-86F9-98F6AE40672A}|final2\\final2.csproj|d:\\cian\\git1\\finalone\\final2\\excelexporthelper.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{B70216F7-3E87-4000-86F9-98F6AE40672A}|final2\\final2.csproj|solutionrelative:final2\\excelexporthelper.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 0,
+          "Children": [
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "PdfReceiptHelper.cs",
+              "DocumentMoniker": "D:\\cian\\git1\\finalOne\\final2\\PdfReceiptHelper.cs",
+              "RelativeDocumentMoniker": "final2\\PdfReceiptHelper.cs",
+              "ToolTip": "D:\\cian\\git1\\finalOne\\final2\\PdfReceiptHelper.cs",
+              "RelativeToolTip": "final2\\PdfReceiptHelper.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAEQAAAAgAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-11T16:12:22.268Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "FormPurchaseOrders.cs",
+              "DocumentMoniker": "D:\\cian\\git1\\finalOne\\final2\\FormPurchaseOrders.cs",
+              "RelativeDocumentMoniker": "final2\\FormPurchaseOrders.cs",
+              "ToolTip": "D:\\cian\\git1\\finalOne\\final2\\FormPurchaseOrders.cs",
+              "RelativeToolTip": "final2\\FormPurchaseOrders.cs",
+              "ViewState": "AgIAAKUEAAAAAAAAAIAwwLoEAABkAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-11T16:12:13.659Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 7,
+              "Title": "ExcelExportHelper.cs",
+              "DocumentMoniker": "D:\\cian\\git1\\finalOne\\final2\\ExcelExportHelper.cs",
+              "RelativeDocumentMoniker": "final2\\ExcelExportHelper.cs",
+              "ToolTip": "D:\\cian\\git1\\finalOne\\final2\\ExcelExportHelper.cs",
+              "RelativeToolTip": "final2\\ExcelExportHelper.cs",
+              "ViewState": "AgIAAAkAAAAAAAAAAAAAABcAAABCAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-11T16:10:20.01Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 6,
+              "Title": "FormMain.cs",
+              "DocumentMoniker": "D:\\cian\\git1\\finalOne\\final2\\FormMain.cs",
+              "RelativeDocumentMoniker": "final2\\FormMain.cs",
+              "ToolTip": "D:\\cian\\git1\\finalOne\\final2\\FormMain.cs",
+              "RelativeToolTip": "final2\\FormMain.cs",
+              "ViewState": "AgIAAFcDAAAAAAAAAAAhwG0DAAAmAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-11T15:34:46.114Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 5,
+              "Title": "FormFullSale.cs [Design]",
+              "DocumentMoniker": "D:\\cian\\git1\\finalOne\\final2\\FormFullSale.cs",
+              "RelativeDocumentMoniker": "final2\\FormFullSale.cs",
+              "ToolTip": "D:\\cian\\git1\\finalOne\\final2\\FormFullSale.cs [Design]",
+              "RelativeToolTip": "final2\\FormFullSale.cs [Design]",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-11T15:23:13.678Z",
+              "EditorCaption": " [Design]",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 4,
+              "Title": "DatabaseHelper.cs",
+              "DocumentMoniker": "D:\\cian\\git1\\finalOne\\final2\\DatabaseHelper.cs",
+              "RelativeDocumentMoniker": "final2\\DatabaseHelper.cs",
+              "ToolTip": "D:\\cian\\git1\\finalOne\\final2\\DatabaseHelper.cs",
+              "RelativeToolTip": "final2\\DatabaseHelper.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAYAAAAmAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-11T15:04:42.017Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "FormMain.cs [Design]",
+              "DocumentMoniker": "D:\\cian\\git1\\finalOne\\final2\\FormMain.cs",
+              "RelativeDocumentMoniker": "final2\\FormMain.cs",
+              "ToolTip": "D:\\cian\\git1\\finalOne\\final2\\FormMain.cs [Design]",
+              "RelativeToolTip": "final2\\FormMain.cs [Design]",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-11T14:58:58.857Z",
+              "EditorCaption": " [Design]",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "FormPurchaseOrders.cs [Design]",
+              "DocumentMoniker": "D:\\cian\\git1\\finalOne\\final2\\FormPurchaseOrders.cs",
+              "RelativeDocumentMoniker": "final2\\FormPurchaseOrders.cs",
+              "ToolTip": "D:\\cian\\git1\\finalOne\\final2\\FormPurchaseOrders.cs [Design]",
+              "RelativeToolTip": "final2\\FormPurchaseOrders.cs [Design]",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-11T15:02:15.401Z",
+              "EditorCaption": " [Design]",
+              "OwnerCaption": "%2"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

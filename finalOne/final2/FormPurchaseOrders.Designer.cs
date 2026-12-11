@@ -43,6 +43,7 @@ namespace test1
             this.colACUnit = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colQty = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colQtyReceived = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colVariance = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colCost = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colTotal = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colDate = new System.Windows.Forms.DataGridViewTextBoxColumn();
@@ -345,6 +346,7 @@ namespace test1
             this.colACUnit,
             this.colQty,
             this.colQtyReceived,
+            this.colVariance,
             this.colCost,
             this.colTotal,
             this.colDate,
@@ -406,6 +408,14 @@ namespace test1
             this.colQtyReceived.MinimumWidth = 6;
             this.colQtyReceived.Name = "colQtyReceived";
             this.colQtyReceived.ReadOnly = true;
+            // 
+            // colVariance
+            // 
+            this.colVariance.FillWeight = 55F;
+            this.colVariance.HeaderText = "Variance";
+            this.colVariance.MinimumWidth = 6;
+            this.colVariance.Name = "colVariance";
+            this.colVariance.ReadOnly = true;
             // 
             // colCost
             // 
@@ -546,6 +556,7 @@ namespace test1
         private System.Windows.Forms.DataGridViewTextBoxColumn colACUnit;
         private System.Windows.Forms.DataGridViewTextBoxColumn colQty;
         private System.Windows.Forms.DataGridViewTextBoxColumn colQtyReceived;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colVariance;
         private System.Windows.Forms.DataGridViewTextBoxColumn colCost;
         private System.Windows.Forms.DataGridViewTextBoxColumn colTotal;
         private System.Windows.Forms.DataGridViewTextBoxColumn colDate;

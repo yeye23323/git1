@@ -26,6 +26,7 @@ namespace test1
                 MessageBox.Show("Error initializing supplier brands table: " + ex.Message, "Database Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
             InitCart();
+            dgvPOs.CellFormatting += dgvPOs_CellFormatting;
             LoadSuppliersDropdown();
             LoadPurchaseOrders();
             UpdateItemTotalLabel();
@@ -158,7 +159,9 @@ namespace test1
                     conn.Open();
                     string query = @"SELECT po.POID, po.PONumber, s.SupplierName,
                                             inv.Brand + ' ' + inv.Model + ' (' + inv.Horsepower + ')' AS ACUnit,
-                                            poi.QuantityOrdered, poi.QuantityReceived, poi.UnitCost, poi.TotalCost,
+                                            poi.QuantityOrdered, poi.QuantityReceived,
+                                            (poi.QuantityOrdered - poi.QuantityReceived) AS Variance,
+                                            poi.UnitCost, poi.TotalCost,
                                             po.OrderDate, po.Status, po.ReceivedDate
                                      FROM PurchaseOrders po
                                      INNER JOIN Suppliers s ON po.SupplierID = s.SupplierID
@@ -176,6 +179,7 @@ namespace test1
                     colACUnit.DataPropertyName = "ACUnit";
                     colQty.DataPropertyName = "QuantityOrdered";
                     colQtyReceived.DataPropertyName = "QuantityReceived";
+                    colVariance.DataPropertyName = "Variance";
                     colCost.DataPropertyName = "UnitCost";
                     colTotal.DataPropertyName = "TotalCost";
                     colDate.DataPropertyName = "OrderDate";
@@ -191,6 +195,22 @@ namespace test1
             catch (Exception ex)
             {
                 MessageBox.Show("Error loading POs: " + ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void dgvPOs_CellFormatting(object sender, DataGridViewCellFormattingEventArgs e)
+        {
+            if (e.RowIndex < 0 || e.ColumnIndex != colVariance.Index || e.Value == null || e.Value == DBNull.Value)
+                return;
+
+            if (int.TryParse(e.Value.ToString(), out int variance))
+            {
+                if (variance == 0)
+                    e.CellStyle.ForeColor = System.Drawing.Color.ForestGreen;
+                else if (variance > 0)
+                    e.CellStyle.ForeColor = System.Drawing.Color.DarkOrange;
+                else
+                    e.CellStyle.ForeColor = System.Drawing.Color.RoyalBlue;
             }
         }
 
@@ -458,6 +478,7 @@ namespace test1
                 int itemsUpdated = 0;
                 int totalOrderedAfter = 0;
                 int totalReceivedAfter = 0;
+                int shortUnitsAfter = 0;
                 bool isBackOrder = false;
 
                 using (SqlConnection conn = DatabaseHelper.GetConnection())
@@ -495,7 +516,8 @@ namespace test1
                             string summaryQuery = @"
                                 SELECT SUM(QuantityOrdered) AS TotalOrdered,
                                        SUM(QuantityReceived) AS TotalReceived,
-                                       SUM(CASE WHEN QuantityReceived < QuantityOrdered THEN 1 ELSE 0 END) AS PendingItems
+                                       SUM(CASE WHEN QuantityReceived < QuantityOrdered THEN 1 ELSE 0 END) AS PendingItems,
+                                       SUM(CASE WHEN QuantityReceived < QuantityOrdered THEN QuantityOrdered - QuantityReceived ELSE 0 END) AS ShortUnits
                                 FROM PurchaseOrderItems
                                 WHERE POID = @POID";
                             using (SqlCommand cmdSum = new SqlCommand(summaryQuery, conn, trans))
@@ -508,6 +530,7 @@ namespace test1
                                         totalOrderedAfter = r["TotalOrdered"] == DBNull.Value ? 0 : Convert.ToInt32(r["TotalOrdered"]);
                                         totalReceivedAfter = r["TotalReceived"] == DBNull.Value ? 0 : Convert.ToInt32(r["TotalReceived"]);
                                         int pendingItems = r["PendingItems"] == DBNull.Value ? 0 : Convert.ToInt32(r["PendingItems"]);
+                                        shortUnitsAfter = r["ShortUnits"] == DBNull.Value ? 0 : Convert.ToInt32(r["ShortUnits"]);
                                         isBackOrder = pendingItems > 0;
                                     }
                                 }
@@ -544,17 +567,23 @@ namespace test1
                     }
                 }
 
+                int totalVariance = totalOrderedAfter - totalReceivedAfter;
                 if (isBackOrder)
                 {
-                    int remaining = totalOrderedAfter - totalReceivedAfter;
                     MessageBox.Show(
-                        $"Partial Delivery Recorded (Back Order)!\n\nAdded +{totalQtyNow} unit(s) across {itemsUpdated} item(s) to Inventory Stock.\nTotal Received: {totalReceivedAfter} of {totalOrderedAfter} ({remaining} unit(s) on Back Order).\nPO Status updated to 'Back Order'.",
+                        $"Partial Delivery Recorded (Back Order)!\n\nAdded +{totalQtyNow} unit(s) across {itemsUpdated} item(s) to Inventory Stock.\nTotal Received: {totalReceivedAfter} of {totalOrderedAfter}\nVariance (Ordered - Received): {totalVariance} ({shortUnitsAfter} unit(s) remaining on Back Order).\nPO Status updated to 'Back Order'.",
                         "Back Order Recorded", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                }
+                else if (totalVariance < 0)
+                {
+                    MessageBox.Show(
+                        $"Goods Receipt Confirmed (Over-delivery)!\n\nAdded +{totalQtyNow} unit(s) across {itemsUpdated} item(s) to Inventory Stock.\nTotal Ordered: {totalOrderedAfter}, Total Received: {totalReceivedAfter}\nVariance (Ordered - Received): {totalVariance} ({Math.Abs(totalVariance)} extra unit(s) received).\nPO Status updated to 'Received'.",
+                        "Goods Receipt Complete", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
                 else
                 {
                     MessageBox.Show(
-                        $"Goods Receipt Confirmed!\n\nAdded +{totalQtyNow} unit(s) across {itemsUpdated} item(s) to Inventory Stock.\nPO Status updated to 'Received'.",
+                        $"Goods Receipt Confirmed!\n\nAdded +{totalQtyNow} unit(s) across {itemsUpdated} item(s) to Inventory Stock.\nVariance (Ordered - Received): {totalVariance}\nPO Status updated to 'Received'.",
                         "Goods Receipt Complete", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
 
@@ -564,6 +593,13 @@ namespace test1
             {
                 MessageBox.Show("Goods receipt failed: " + ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
+        }
+
+        private static int GetDeliveryInputQty(NumericUpDown nud)
+        {
+            if (int.TryParse(nud.Text.Trim(), out int typed) && typed >= 0)
+                return (int)Math.Min(nud.Maximum, typed);
+            return (int)nud.Value;
         }
 
         private bool PromptDeliveryQuantities(string poNumber, string currentStatus, System.Collections.Generic.List<DeliveryLineItem> items)
@@ -579,12 +615,12 @@ namespace test1
                 int rowHeight = 36;
                 int visibleRows = Math.Min(items.Count, 6);
                 int listHeight = Math.Max(rowHeight, visibleRows * rowHeight + 8);
-                dlg.ClientSize = new System.Drawing.Size(560, 145 + listHeight);
+                dlg.ClientSize = new System.Drawing.Size(720, 145 + listHeight);
 
                 Label lblHeader = new Label();
                 lblHeader.Left = 16;
                 lblHeader.Top = 12;
-                lblHeader.Width = 528;
+                lblHeader.Width = 688;
                 lblHeader.Height = 22;
                 lblHeader.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
                 lblHeader.Text = currentStatus == "Back Order" ? $"{poNumber}  (Back Order)" : poNumber;
@@ -592,20 +628,21 @@ namespace test1
                 Label lblHint = new Label();
                 lblHint.Left = 16;
                 lblHint.Top = 36;
-                lblHint.Width = 528;
+                lblHint.Width = 688;
                 lblHint.Height = 18;
                 lblHint.ForeColor = System.Drawing.Color.DimGray;
-                lblHint.Text = "Input quantity received. If received is less than ordered, the PO is marked as Back Order.";
+                lblHint.Text = "Input quantity received. Variance = Ordered - Total Received (0 = exact, + = short, - = over).";
 
-                Label lblColUnit = new Label { Left = 16, Top = 62, Width = 250, Text = "AC Unit", Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Bold) };
-                Label lblColOrd = new Label { Left = 272, Top = 62, Width = 60, Text = "Ordered", TextAlign = System.Drawing.ContentAlignment.MiddleRight, Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Bold) };
-                Label lblColPrev = new Label { Left = 338, Top = 62, Width = 65, Text = "Prev. Rcvd", TextAlign = System.Drawing.ContentAlignment.MiddleRight, Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Bold) };
-                Label lblColNow = new Label { Left = 414, Top = 62, Width = 120, Text = "Qty Received Now", TextAlign = System.Drawing.ContentAlignment.MiddleRight, Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Bold) };
+                Label lblColUnit = new Label { Left = 16, Top = 62, Width = 216, Height = 20, Text = "AC Unit", Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Bold) };
+                Label lblColOrd = new Label { Left = 236, Top = 62, Width = 64, Height = 20, Text = "Ordered", TextAlign = System.Drawing.ContentAlignment.MiddleRight, Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Bold) };
+                Label lblColPrev = new Label { Left = 306, Top = 62, Width = 96, Height = 20, Text = "Prev. Rcvd", TextAlign = System.Drawing.ContentAlignment.MiddleRight, Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Bold) };
+                Label lblColNow = new Label { Left = 408, Top = 62, Width = 132, Height = 20, Text = "Qty Received Now", TextAlign = System.Drawing.ContentAlignment.MiddleRight, Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Bold) };
+                Label lblColVar = new Label { Left = 546, Top = 62, Width = 136, Height = 20, Text = "Variance", TextAlign = System.Drawing.ContentAlignment.MiddleRight, Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Bold) };
 
                 Panel pnlRows = new Panel();
                 pnlRows.Left = 12;
                 pnlRows.Top = 84;
-                pnlRows.Width = 536;
+                pnlRows.Width = 696;
                 pnlRows.Height = listHeight;
                 pnlRows.AutoScroll = true;
                 pnlRows.BorderStyle = BorderStyle.FixedSingle;
@@ -613,58 +650,86 @@ namespace test1
                 Label lblPreview = new Label();
                 lblPreview.Left = 16;
                 lblPreview.Top = 92 + listHeight;
-                lblPreview.Width = 300;
+                lblPreview.Width = 450;
                 lblPreview.Height = 36;
                 lblPreview.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
 
                 Button btnConfirm = new Button();
                 btnConfirm.Text = "Confirm Delivery";
-                btnConfirm.Width = 135;
+                btnConfirm.Width = 130;
                 btnConfirm.Height = 30;
                 btnConfirm.Top = 94 + listHeight;
-                btnConfirm.Left = 313;
+                btnConfirm.Left = 480;
 
                 Button btnCancel = new Button();
                 btnCancel.Text = "Cancel";
                 btnCancel.Width = 90;
                 btnCancel.Height = 30;
                 btnCancel.Top = 94 + listHeight;
-                btnCancel.Left = 454;
+                btnCancel.Left = 614;
                 btnCancel.DialogResult = DialogResult.Cancel;
 
-                var inputs = new System.Collections.Generic.List<(DeliveryLineItem Item, NumericUpDown Nud)>();
+                var inputs = new System.Collections.Generic.List<(DeliveryLineItem Item, NumericUpDown Nud, Label LblVar)>();
 
                 Action updatePreview = () =>
                 {
                     int totalOrdered = 0;
                     int totalAfter = 0;
                     int totalNow = 0;
-                    foreach (var item in items)
-                    {
-                        totalOrdered += item.QuantityOrdered;
-                        totalAfter += item.PreviouslyReceived;
-                    }
+                    int shortUnits = 0;
+                    bool hasShortage = false;
+                    bool hasOverage = false;
+
                     foreach (var pair in inputs)
                     {
-                        int now = (int)pair.Nud.Value;
+                        int now = GetDeliveryInputQty(pair.Nud);
+                        int itemAfter = pair.Item.PreviouslyReceived + now;
+                        int itemVariance = pair.Item.QuantityOrdered - itemAfter;
+
+                        totalOrdered += pair.Item.QuantityOrdered;
                         totalNow += now;
-                        totalAfter += now;
+                        totalAfter += itemAfter;
+
+                        if (itemVariance == 0)
+                        {
+                            pair.LblVar.ForeColor = System.Drawing.Color.ForestGreen;
+                            pair.LblVar.Text = "0";
+                        }
+                        else if (itemVariance > 0)
+                        {
+                            pair.LblVar.ForeColor = System.Drawing.Color.DarkOrange;
+                            pair.LblVar.Text = $"{itemVariance} (Short)";
+                            hasShortage = true;
+                            shortUnits += itemVariance;
+                        }
+                        else
+                        {
+                            pair.LblVar.ForeColor = System.Drawing.Color.RoyalBlue;
+                            pair.LblVar.Text = $"{itemVariance} (Over)";
+                            hasOverage = true;
+                        }
                     }
 
+                    int totalVariance = totalOrdered - totalAfter;
                     if (totalNow <= 0)
                     {
                         lblPreview.ForeColor = System.Drawing.Color.Firebrick;
                         lblPreview.Text = "Enter at least 1 unit received.";
                     }
-                    else if (totalAfter < totalOrdered)
+                    else if (hasShortage)
                     {
                         lblPreview.ForeColor = System.Drawing.Color.DarkOrange;
-                        lblPreview.Text = $"Note: Back Order ({totalOrdered - totalAfter} unit(s) remaining)";
+                        lblPreview.Text = $"Note: Back Order (Variance: {totalVariance}; {shortUnits} short)";
+                    }
+                    else if (hasOverage)
+                    {
+                        lblPreview.ForeColor = System.Drawing.Color.RoyalBlue;
+                        lblPreview.Text = $"Status: Received (Over-delivery Variance: {totalVariance})";
                     }
                     else
                     {
                         lblPreview.ForeColor = System.Drawing.Color.ForestGreen;
-                        lblPreview.Text = "Status: Received (Full Delivery)";
+                        lblPreview.Text = "Status: Received (Exact Match, Variance: 0)";
                     }
                 };
 
@@ -676,25 +741,25 @@ namespace test1
                     {
                         Left = 6,
                         Top = y + 4,
-                        Width = 248,
+                        Width = 214,
                         Height = 22,
                         AutoEllipsis = true,
                         Text = item.UnitName
                     };
                     Label lblOrd = new Label
                     {
-                        Left = 260,
+                        Left = 224,
                         Top = y + 4,
-                        Width = 56,
+                        Width = 64,
                         Height = 22,
                         TextAlign = System.Drawing.ContentAlignment.MiddleRight,
                         Text = item.QuantityOrdered.ToString()
                     };
                     Label lblPrev = new Label
                     {
-                        Left = 324,
+                        Left = 294,
                         Top = y + 4,
-                        Width = 60,
+                        Width = 96,
                         Height = 22,
                         TextAlign = System.Drawing.ContentAlignment.MiddleRight,
                         Text = item.PreviouslyReceived.ToString()
@@ -702,24 +767,36 @@ namespace test1
 
                     NumericUpDown nud = new NumericUpDown
                     {
-                        Left = 412,
+                        Left = 420,
                         Top = y + 1,
-                        Width = 100,
+                        Width = 108,
                         Minimum = 0,
-                        Maximum = item.Remaining,
+                        Maximum = Math.Max(100000, item.Remaining + 10000),
                         Value = item.Remaining,
-                        Enabled = item.Remaining > 0
+                        Enabled = true
                     };
                     nud.ValueChanged += (s, e) => updatePreview();
+                    nud.TextChanged += (s, e) => updatePreview();
 
-                    if (item.Remaining > 0 && firstEditable == null)
+                    Label lblVar = new Label
+                    {
+                        Left = 534,
+                        Top = y + 4,
+                        Width = 136,
+                        Height = 22,
+                        TextAlign = System.Drawing.ContentAlignment.MiddleRight,
+                        Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Bold)
+                    };
+
+                    if (firstEditable == null && (item.Remaining > 0 || items.Count == 1))
                         firstEditable = nud;
 
                     pnlRows.Controls.Add(lblUnit);
                     pnlRows.Controls.Add(lblOrd);
                     pnlRows.Controls.Add(lblPrev);
                     pnlRows.Controls.Add(nud);
-                    inputs.Add((item, nud));
+                    pnlRows.Controls.Add(lblVar);
+                    inputs.Add((item, nud, lblVar));
 
                     y += rowHeight;
                 }
@@ -731,7 +808,8 @@ namespace test1
                     int sumNow = 0;
                     foreach (var pair in inputs)
                     {
-                        int val = (int)pair.Nud.Value;
+                        int val = GetDeliveryInputQty(pair.Nud);
+                        pair.Nud.Value = val;
                         pair.Item.QuantityReceivingNow = val;
                         sumNow += val;
                     }
@@ -752,6 +830,7 @@ namespace test1
                 dlg.Controls.Add(lblColOrd);
                 dlg.Controls.Add(lblColPrev);
                 dlg.Controls.Add(lblColNow);
+                dlg.Controls.Add(lblColVar);
                 dlg.Controls.Add(pnlRows);
                 dlg.Controls.Add(lblPreview);
                 dlg.Controls.Add(btnConfirm);
@@ -989,9 +1068,8 @@ namespace test1
                     string unitName = row["Unit"]?.ToString() ?? string.Empty;
                     int currentQty = Convert.ToInt32(row["Qty"]);
                     int? updatedQty = PromptEditCartQuantity(unitName, currentQty);
-                    if (updatedQty.HasValue)
+                    if (updatedQty.HasValue && updatedQty.Value >= 1)
                     {
-                        
                         row["Qty"] = updatedQty.Value;
                         updateTotal();
                     }
@@ -1065,7 +1143,7 @@ namespace test1
                 nudQty.Left = 95;
                 nudQty.Top = 49;
                 nudQty.Width = 229;
-                nudQty.Minimum = 1;
+                nudQty.Minimum = 0;
                 nudQty.Maximum = Math.Max(100000, currentQty);
                 nudQty.Value = Math.Max(1, currentQty);
 
@@ -1074,7 +1152,6 @@ namespace test1
                 btnSave.Width = 90;
                 btnSave.Top = 98;
                 btnSave.Left = 136;
-                btnSave.DialogResult = DialogResult.OK;
 
                 Button btnCancel = new Button();
                 btnCancel.Text = "Cancel";
@@ -1082,6 +1159,23 @@ namespace test1
                 btnCancel.Top = 98;
                 btnCancel.Left = 234;
                 btnCancel.DialogResult = DialogResult.Cancel;
+
+                int? result = null;
+                btnSave.Click += (s, ev) =>
+                {
+                    if (!int.TryParse(nudQty.Text.Trim(), out int parsedQty) || parsedQty < 1)
+                    {
+                        MessageBox.Show("Quantity must be at least 1.", "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        nudQty.Focus();
+                        nudQty.Select(0, nudQty.Text.Length);
+                        return;
+                    }
+
+                    nudQty.Value = Math.Min(nudQty.Maximum, parsedQty);
+                    result = (int)nudQty.Value;
+                    editForm.DialogResult = DialogResult.OK;
+                    editForm.Close();
+                };
 
                 editForm.Controls.Add(lblUnit);
                 editForm.Controls.Add(lblQty);
@@ -1098,7 +1192,7 @@ namespace test1
 
                 if (editForm.ShowDialog(this) == DialogResult.OK)
                 {
-                    return (int)nudQty.Value;
+                    return result;
                 }
                 return null;
             }

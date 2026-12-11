@@ -836,17 +836,28 @@ namespace test1
                 "Almost Out of Stock ACs");
         }
 
+        private static bool IsUpcomingDueRowOverdue(DataGridViewRow row)
+        {
+            if (row == null || row.IsNewRow) return false;
+
+            DataGridView grid = row.DataGridView;
+            DataGridViewCell dueCell = null;
+            if (grid != null && grid.Columns.Contains("colDueDate"))
+                dueCell = row.Cells["colDueDate"];
+            else if (grid != null && grid.Columns.Contains("DueDate"))
+                dueCell = row.Cells["DueDate"];
+
+            object val = dueCell?.Value;
+            return val != null && val != DBNull.Value &&
+                   DateTime.TryParse(val.ToString(), out DateTime due) &&
+                   due.Date <= DateTime.Today;
+        }
+
         private void dgvUpcomingDues_CellFormatting(object sender, DataGridViewCellFormattingEventArgs e)
         {
             if (e.RowIndex < 0 || e.ColumnIndex < 0) return;
 
-            DataGridViewColumn col = dgvUpcomingDues.Columns[e.ColumnIndex];
-            if (col.Name != "colDueDate" && col.DataPropertyName != "DueDate") return;
-
-            object val = e.Value ?? dgvUpcomingDues.Rows[e.RowIndex].Cells[e.ColumnIndex].Value;
-            if (val == null || val == DBNull.Value) return;
-
-            if (DateTime.TryParse(val.ToString(), out DateTime due) && due.Date <= DateTime.Today)
+            if (IsUpcomingDueRowOverdue(dgvUpcomingDues.Rows[e.RowIndex]))
             {
                 if (dueBoldFont == null)
                     dueBoldFont = new Font(dgvUpcomingDues.Font, FontStyle.Bold);
@@ -866,15 +877,15 @@ namespace test1
                 dgvUpcomingDues,
                 "UpcomingCollections",
                 "Upcoming Collections",
-                (col, cell) =>
-                {
-                    bool isDueCol = col.Name == "colDueDate" || col.DataPropertyName == "DueDate";
-                    return isDueCol && cell.Value != null && cell.Value != DBNull.Value &&
-                           DateTime.TryParse(cell.Value.ToString(), out DateTime due) && due.Date <= DateTime.Today;
-                });
+                (col, cell) => IsUpcomingDueRowOverdue(cell.OwningRow));
         }
 
         private void grpMetricOverdue_Enter(object sender, EventArgs e)
+        {
+
+        }
+
+        private void btnInfoStock_Click(object sender, EventArgs e)
         {
 
         }
