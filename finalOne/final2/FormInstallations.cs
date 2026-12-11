@@ -14,6 +14,7 @@ namespace test1
 
         private void FormInstallations_Load(object sender, EventArgs e)
         {
+            UiStyleHelper.StyleAllDataGridViews(this);
             LoadTechnicians();
             cmbFilterStatus.SelectedIndex = 0; // "Pending Installation"
         }
@@ -28,7 +29,7 @@ namespace test1
                     cmbTechnician.Items.Clear();
                     cmbTechnician.Items.Add("-- (Unassigned) --");
 
-                    using (SqlCommand cmd = new SqlCommand("SELECT FullName FROM Users WHERE Role = 'Technician' ORDER BY FullName", conn))
+                    using (SqlCommand cmd = new SqlCommand("SELECT FullName FROM Technicians WHERE IsActive = 1 ORDER BY FullName", conn))
                     using (SqlDataReader reader = cmd.ExecuteReader())
                     {
                         while (reader.Read())
@@ -118,6 +119,15 @@ namespace test1
             LoadInstallations();
         }
 
+        private void btnViewCustomerId_Click(object sender, EventArgs e)
+        {
+            int contractId = 0;
+            if (dgvInstallations.CurrentRow != null && dgvInstallations.CurrentRow.Cells["colContractID"].Value != null)
+                int.TryParse(dgvInstallations.CurrentRow.Cells["colContractID"].Value.ToString(), out contractId);
+
+            CustomerIdPhotoHelper.ShowCustomerIdByContractId(this, contractId);
+        }
+
         private void dgvInstallations_SelectionChanged(object sender, EventArgs e)
         {
             // The grid can raise SelectionChanged while technicians are still loading.
@@ -190,42 +200,53 @@ namespace test1
                     {
                         try
                         {
-                            // 1. Check if stock is available
-                            string checkQuery = "SELECT StockQty FROM Inventory WHERE ItemID = @ItemID";
-                            int currentStock = 0;
-                            using (SqlCommand cmdCheck = new SqlCommand(checkQuery, conn, trans))
+                            // Lock inventory first so sale reservation and installation use the same lock order.
+                            int currentStock;
+                            using (SqlCommand cmdCheck = new SqlCommand(
+                                "SELECT StockQty FROM Inventory WITH (UPDLOCK, HOLDLOCK) WHERE ItemID = @ItemID", conn, trans))
                             {
                                 cmdCheck.Parameters.AddWithValue("@ItemID", itemId);
-                                currentStock = Convert.ToInt32(cmdCheck.ExecuteScalar());
+                                object stockValue = cmdCheck.ExecuteScalar();
+                                if (stockValue == null || stockValue == DBNull.Value)
+                                    throw new InvalidOperationException("The inventory item for this installation no longer exists.");
+                                currentStock = Convert.ToInt32(stockValue);
                             }
 
                             if (currentStock <= 0)
                             {
-                                MessageBox.Show("Warning: Warehouse stock is currently 0! Receive stock via Purchase Orders first.", "Out of Stock", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                                 trans.Rollback();
+                                MessageBox.Show("Warehouse stock is currently 0. Receive stock via Purchase Orders first.", "Out of Stock", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                                 return;
                             }
 
-                            // 2. Physically deduct 1 unit from Inventory
-                            string deductStock = "UPDATE Inventory SET StockQty = StockQty - 1 WHERE ItemID = @ItemID";
-                            using (SqlCommand cmdDeduct = new SqlCommand(deductStock, conn, trans))
-                            {
-                                cmdDeduct.Parameters.AddWithValue("@ItemID", itemId);
-                                cmdDeduct.ExecuteNonQuery();
-                            }
-
-                            // 3. Update SalesContracts status to 'Installed'
-                            string updateContract = @"UPDATE SalesContracts 
-                                                     SET InstallationStatus = 'Installed', 
-                                                         InstalledDate = GETDATE(), 
-                                                         AssignedTechnician = @Tech 
-                                                     WHERE ContractID = @ContractID";
-
+                            string updateContract = @"UPDATE SalesContracts
+                                                     SET InstallationStatus = 'Installed',
+                                                         InstalledDate = GETDATE(),
+                                                         AssignedTechnician = @Tech
+                                                     WHERE ContractID = @ContractID
+                                                       AND ItemID = @ItemID
+                                                       AND InstallationStatus = 'Pending Installation'";
                             using (SqlCommand cmdUpdate = new SqlCommand(updateContract, conn, trans))
                             {
                                 cmdUpdate.Parameters.AddWithValue("@Tech", technician);
                                 cmdUpdate.Parameters.AddWithValue("@ContractID", contractId);
-                                cmdUpdate.ExecuteNonQuery();
+                                cmdUpdate.Parameters.AddWithValue("@ItemID", itemId);
+                                if (cmdUpdate.ExecuteNonQuery() != 1)
+                                {
+                                    trans.Rollback();
+                                    MessageBox.Show("This installation has already been completed or changed by another user. Refresh the list.", "Job Already Processed", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                                    return;
+                                }
+                            }
+
+                            string deductStock = @"UPDATE Inventory
+                                                   SET StockQty = StockQty - 1
+                                                   WHERE ItemID = @ItemID AND StockQty > 0";
+                            using (SqlCommand cmdDeduct = new SqlCommand(deductStock, conn, trans))
+                            {
+                                cmdDeduct.Parameters.AddWithValue("@ItemID", itemId);
+                                if (cmdDeduct.ExecuteNonQuery() != 1)
+                                    throw new InvalidOperationException("Could not deduct the installed unit from inventory; refresh stock and try again.");
                             }
 
                             trans.Commit();
@@ -250,6 +271,11 @@ namespace test1
         }
 
         private void pnlTop_Paint(object sender, PaintEventArgs e)
+        {
+
+        }
+
+        private void cmbTechnician_SelectedIndexChanged(object sender, EventArgs e)
         {
 
         }

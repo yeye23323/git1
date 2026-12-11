@@ -18,6 +18,7 @@ namespace test1
             this.btnSearch = new System.Windows.Forms.Button();
             this.lblFilter = new System.Windows.Forms.Label();
             this.cmbFilter = new System.Windows.Forms.ComboBox();
+            this.btnViewCustomerId = new System.Windows.Forms.Button();
             this.dgvLog = new System.Windows.Forms.DataGridView();
             ((System.ComponentModel.ISupportInitialize)(this.dgvLog)).BeginInit();
             this.SuspendLayout();
@@ -84,6 +85,21 @@ namespace test1
             this.cmbFilter.TabIndex = 2;
             this.cmbFilter.SelectedIndexChanged += new System.EventHandler(this.cmbFilter_SelectedIndexChanged);
             // 
+            // btnViewCustomerId
+            // 
+            this.btnViewCustomerId.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(28)))), ((int)(((byte)(61)))), ((int)(((byte)(115)))));
+            this.btnViewCustomerId.FlatAppearance.BorderSize = 0;
+            this.btnViewCustomerId.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnViewCustomerId.Font = new System.Drawing.Font("Segoe UI Semibold", 8.75F, System.Drawing.FontStyle.Bold);
+            this.btnViewCustomerId.ForeColor = System.Drawing.Color.White;
+            this.btnViewCustomerId.Location = new System.Drawing.Point(625, 62);
+            this.btnViewCustomerId.Name = "btnViewCustomerId";
+            this.btnViewCustomerId.Size = new System.Drawing.Size(165, 27);
+            this.btnViewCustomerId.TabIndex = 7;
+            this.btnViewCustomerId.Text = "🪪 View Customer ID";
+            this.btnViewCustomerId.UseVisualStyleBackColor = false;
+            this.btnViewCustomerId.Click += new System.EventHandler(this.btnViewCustomerId_Click);
+            // 
             // dgvLog
             // 
             this.dgvLog.AllowUserToAddRows = false;
@@ -106,6 +122,7 @@ namespace test1
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(984, 562);
             this.Controls.Add(this.dgvLog);
+            this.Controls.Add(this.btnViewCustomerId);
             this.Controls.Add(this.cmbFilter);
             this.Controls.Add(this.lblFilter);
             this.Controls.Add(this.btnSearch);
@@ -128,6 +145,7 @@ namespace test1
         private System.Windows.Forms.Button btnSearch;
         private System.Windows.Forms.Label lblFilter;
         private System.Windows.Forms.ComboBox cmbFilter;
+        private System.Windows.Forms.Button btnViewCustomerId;
         private System.Windows.Forms.DataGridView dgvLog;
     }
 }

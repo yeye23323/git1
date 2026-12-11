@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Data.SqlClient;
 using System.Diagnostics;
 using System.Globalization;
 using System.IO;
@@ -62,6 +63,68 @@ namespace test1
             }
         }
 
+        private class ContractExtras
+        {
+            public string WarrantyTerms { get; set; } = "";
+            public decimal ServiceFeeAmount { get; set; }
+            public string ServiceArea { get; set; } = "";
+            public decimal DownPayment { get; set; }
+            public int TermsMonths { get; set; }
+            public decimal MonthlyAmortization { get; set; }
+        }
+
+        private static ContractExtras GetContractExtras(int contractId)
+        {
+            var extras = new ContractExtras();
+            try
+            {
+                using (var conn = DatabaseHelper.GetConnection())
+                {
+                    conn.Open();
+                    string sql = @"SELECT WarrantyTerms, ISNULL(ServiceFeeAmount, 0) AS ServiceFeeAmount,
+                                          ISNULL(ServiceArea, '') AS ServiceArea, ISNULL(DownPayment, 0) AS DownPayment,
+                                          ISNULL(TermsMonths, 0) AS TermsMonths, ISNULL(MonthlyAmortization, 0) AS MonthlyAmortization
+                                   FROM SalesContracts WHERE ContractID = @ID";
+                    using (var cmd = new SqlCommand(sql, conn))
+                    {
+                        cmd.Parameters.AddWithValue("@ID", contractId);
+                        using (var r = cmd.ExecuteReader())
+                        {
+                            if (r.Read())
+                            {
+                                extras.WarrantyTerms = r["WarrantyTerms"] == DBNull.Value ? "" : r["WarrantyTerms"].ToString();
+                                extras.ServiceFeeAmount = r["ServiceFeeAmount"] == DBNull.Value ? 0m : Convert.ToDecimal(r["ServiceFeeAmount"]);
+                                extras.ServiceArea = r["ServiceArea"] == DBNull.Value ? "" : r["ServiceArea"].ToString();
+                                extras.DownPayment = r["DownPayment"] == DBNull.Value ? 0m : Convert.ToDecimal(r["DownPayment"]);
+                                extras.TermsMonths = r["TermsMonths"] == DBNull.Value ? 0 : Convert.ToInt32(r["TermsMonths"]);
+                                extras.MonthlyAmortization = r["MonthlyAmortization"] == DBNull.Value ? 0m : Convert.ToDecimal(r["MonthlyAmortization"]);
+                            }
+                        }
+                    }
+                }
+            }
+            catch { }
+            return extras;
+        }
+
+        private static List<string> WrapText(string text, int maxCharsPerLine)
+        {
+            var lines = new List<string>();
+            if (string.IsNullOrWhiteSpace(text)) return lines;
+
+            string normalized = text.Replace("\r\n", " ").Replace("\n", " ").Trim();
+            while (normalized.Length > maxCharsPerLine)
+            {
+                int breakAt = normalized.LastIndexOf(' ', maxCharsPerLine);
+                if (breakAt <= 0) breakAt = maxCharsPerLine;
+                lines.Add(normalized.Substring(0, breakAt).TrimEnd());
+                normalized = normalized.Substring(breakAt).TrimStart();
+            }
+            if (normalized.Length > 0)
+                lines.Add(normalized);
+            return lines;
+        }
+
         private static byte[] BuildStatementPdfBytes(
             int contractId,
             string customerName,
@@ -71,6 +134,8 @@ namespace test1
             string cashierName,
             DataGridView scheduleGrid)
         {
+            CompanyInfo company = DatabaseHelper.GetCompanyInfo();
+            ContractExtras extras = GetContractExtras(contractId);
             decimal totalPaid = totalAmount - remainingBalance;
             var pages = new List<StringBuilder>();
             StringBuilder current = new StringBuilder();
@@ -79,10 +144,16 @@ namespace test1
             double y = PageHeight - Margin;
 
             // Header banner
-            DrawRect(current, Margin, y - 54, PageWidth - 2 * Margin, 54, "0.11 0.24 0.45", true);
-            DrawText(current, "F2", 14, Margin + 14, y - 24, "COLLAINE AIRCONDITIONING SERVICES", "1 1 1");
-            DrawText(current, "F1", 9, Margin + 14, y - 41, "Sales  *  Parts  *  Service  *  Installation", "0.86 0.92 1");
-            y -= 74;
+            DrawRect(current, Margin, y - 62, PageWidth - 2 * Margin, 62, "0.11 0.24 0.45", true);
+            DrawText(current, "F2", 14, Margin + 14, y - 22, Truncate(company.CompanyName.ToUpperInvariant(), 54), "1 1 1");
+            DrawText(current, "F1", 8.5, Margin + 14, y - 37, Truncate(company.CompanyTagline, 88), "0.86 0.92 1");
+            string contactLine = company.CompanyAddress;
+            if (!string.IsNullOrWhiteSpace(company.CompanyContact))
+                contactLine = string.IsNullOrWhiteSpace(contactLine) ? company.CompanyContact : $"{contactLine}  |  Tel: {company.CompanyContact}";
+            if (!string.IsNullOrWhiteSpace(company.CompanyTIN))
+                contactLine = string.IsNullOrWhiteSpace(contactLine) ? $"TIN: {company.CompanyTIN}" : $"{contactLine}  |  TIN: {company.CompanyTIN}";
+            DrawText(current, "F1", 8, Margin + 14, y - 51, Truncate(contactLine, 96), "0.80 0.88 0.98");
+            y -= 80;
 
             // Document title
             DrawText(current, "F2", 13, Margin, y, "OFFICIAL STATEMENT OF ACCOUNT / INSTALLMENT LEDGER", "0.11 0.24 0.45");
@@ -91,30 +162,90 @@ namespace test1
             y -= 18;
 
             // Contract metadata (left) & financial summary box (right)
-            double summaryX = 355;
+            double summaryX = 345;
             double summaryW = PageWidth - Margin - summaryX;
-            DrawRect(current, summaryX, y - 72, summaryW, 84, "0.95 0.97 1", true);
-            DrawRect(current, summaryX, y - 72, summaryW, 84, "0.78 0.84 0.92", false);
+            double boxH = 104;
+            DrawRect(current, summaryX, y - boxH + 12, summaryW, boxH, "0.95 0.97 1", true);
+            DrawRect(current, summaryX, y - boxH + 12, summaryW, boxH, "0.78 0.84 0.92", false);
 
-            DrawText(current, "F2", 9.5, Margin, y, "Contract ID:", "0.25 0.25 0.25");
-            DrawText(current, "F1", 9.5, Margin + 82, y, "#" + contractId, "0 0 0");
-            DrawText(current, "F2", 9.5, Margin, y - 16, "Customer:", "0.25 0.25 0.25");
-            DrawText(current, "F1", 9.5, Margin + 82, y - 16, Truncate(customerName, 36), "0 0 0");
-            DrawText(current, "F2", 9.5, Margin, y - 32, "Unit Model:", "0.25 0.25 0.25");
-            DrawText(current, "F1", 9.5, Margin + 82, y - 32, Truncate(unitModel, 36), "0 0 0");
-            DrawText(current, "F2", 9.5, Margin, y - 48, "Issued Date:", "0.25 0.25 0.25");
-            DrawText(current, "F1", 9.5, Margin + 82, y - 48, DateTime.Now.ToString("MMM dd, yyyy HH:mm"), "0 0 0");
-            DrawText(current, "F2", 9.5, Margin, y - 64, "Cashier / User:", "0.25 0.25 0.25");
-            DrawText(current, "F1", 9.5, Margin + 82, y - 64, Truncate(cashierName, 36), "0 0 0");
+            double leftY = y;
+            DrawText(current, "F2", 9, Margin, leftY, "Contract ID:", "0.25 0.25 0.25");
+            DrawText(current, "F1", 9, Margin + 78, leftY, "#" + contractId, "0 0 0");
+            leftY -= 14;
 
-            DrawText(current, "F2", 9.5, summaryX + 10, y - 4, "Total Amount:", "0.2 0.2 0.2");
-            DrawText(current, "F2", 9.5, summaryX + 105, y - 4, FormatPhp(totalAmount), "0 0 0");
-            DrawText(current, "F2", 9.5, summaryX + 10, y - 26, "Total Paid:", "0.08 0.50 0.24");
-            DrawText(current, "F2", 9.5, summaryX + 105, y - 26, FormatPhp(totalPaid), "0.08 0.50 0.24");
-            DrawText(current, "F2", 10, summaryX + 10, y - 50, "Balance Left:", "0.72 0.11 0.11");
-            DrawText(current, "F2", 10, summaryX + 105, y - 50, FormatPhp(remainingBalance), "0.72 0.11 0.11");
+            var custLines = WrapText(customerName, 40);
+            DrawText(current, "F2", 9, Margin, leftY, "Customer:", "0.25 0.25 0.25");
+            for (int i = 0; i < custLines.Count; i++)
+            {
+                DrawText(current, "F1", 9, Margin + 78, leftY, custLines[i], "0 0 0");
+                leftY -= 13;
+            }
+            if (custLines.Count == 0) leftY -= 13;
 
-            y -= 94;
+            var modelLines = WrapText(unitModel, 40);
+            DrawText(current, "F2", 9, Margin, leftY, "Unit Model:", "0.25 0.25 0.25");
+            for (int i = 0; i < modelLines.Count; i++)
+            {
+                DrawText(current, "F1", 9, Margin + 78, leftY, modelLines[i], "0 0 0");
+                leftY -= 13;
+            }
+            if (modelLines.Count == 0) leftY -= 13;
+
+            if (!string.IsNullOrWhiteSpace(extras.ServiceArea))
+            {
+                var areaLines = WrapText(extras.ServiceArea, 40);
+                DrawText(current, "F2", 9, Margin, leftY, "Service Area:", "0.25 0.25 0.25");
+                for (int i = 0; i < areaLines.Count; i++)
+                {
+                    DrawText(current, "F1", 9, Margin + 78, leftY, areaLines[i], "0 0 0");
+                    leftY -= 13;
+                }
+            }
+
+            if (extras.TermsMonths > 0)
+            {
+                DrawText(current, "F2", 9, Margin, leftY, "Plan Terms:", "0.25 0.25 0.25");
+                DrawText(current, "F1", 9, Margin + 78, leftY, $"{extras.TermsMonths} mos @ {FormatPhp(extras.MonthlyAmortization)}/mo", "0 0 0");
+                leftY -= 14;
+            }
+
+            DrawText(current, "F2", 9, Margin, leftY, "Issued Date:", "0.25 0.25 0.25");
+            DrawText(current, "F1", 9, Margin + 78, leftY, DateTime.Now.ToString("MMM dd, yyyy HH:mm"), "0 0 0");
+            leftY -= 14;
+
+            DrawText(current, "F2", 9, Margin, leftY, "Staff / User:", "0.25 0.25 0.25");
+            DrawText(current, "F1", 9, Margin + 78, leftY, Truncate(cashierName, 40), "0 0 0");
+            leftY -= 14;
+
+            DrawText(current, "F2", 8.5, summaryX + 10, y - 4, "Total Amount:", "0.2 0.2 0.2");
+            DrawText(current, "F2", 8.5, summaryX + 116, y - 4, FormatPhp(totalAmount), "0 0 0");
+            DrawText(current, "F2", 8.5, summaryX + 10, y - 22, "Install / Service Fee:", "0.2 0.2 0.2");
+            DrawText(current, "F1", 8.5, summaryX + 116, y - 22, FormatPhp(extras.ServiceFeeAmount), "0.1 0.1 0.1");
+            DrawText(current, "F2", 8.5, summaryX + 10, y - 40, "Down Payment:", "0.2 0.2 0.2");
+            DrawText(current, "F1", 8.5, summaryX + 116, y - 40, FormatPhp(extras.DownPayment), "0.1 0.1 0.1");
+            DrawText(current, "F2", 8.5, summaryX + 10, y - 58, "Total Paid:", "0.08 0.50 0.24");
+            DrawText(current, "F2", 8.5, summaryX + 116, y - 58, FormatPhp(totalPaid), "0.08 0.50 0.24");
+            DrawText(current, "F2", 9.5, summaryX + 10, y - 78, "Balance Left:", "0.72 0.11 0.11");
+            DrawText(current, "F2", 9.5, summaryX + 116, y - 78, FormatPhp(remainingBalance), "0.72 0.11 0.11");
+
+            double rightBottom = y - boxH + 4;
+            y = Math.Min(leftY, rightBottom) - 6;
+
+            if (!string.IsNullOrWhiteSpace(extras.WarrantyTerms))
+            {
+                var warrantyLines = WrapText(extras.WarrantyTerms, 88);
+                DrawText(current, "F2", 8.5, Margin, y, "Warranty:", "0.25 0.25 0.25");
+                for (int i = 0; i < warrantyLines.Count; i++)
+                {
+                    DrawText(current, "F1", 8.5, Margin + 56, y, warrantyLines[i], "0.1 0.1 0.1");
+                    y -= 12;
+                }
+                y -= 8;
+            }
+            else
+            {
+                y -= 6;
+            }
 
             // Installment Schedule table
             if (scheduleGrid != null && scheduleGrid.Rows.Count > 0)
@@ -143,7 +274,7 @@ namespace test1
 
                     if (y < Margin + 48)
                     {
-                        DrawFooter(current, pages.Count);
+                        DrawFooter(current, pages.Count, company.ReceiptFooterNote);
                         current = new StringBuilder();
                         pages.Add(current);
                         y = PageHeight - Margin;
@@ -182,15 +313,16 @@ namespace test1
                 }
             }
 
-            DrawFooter(current, pages.Count);
+            DrawFooter(current, pages.Count, company.ReceiptFooterNote);
 
             return AssemblePdf(pages);
         }
 
-        private static void DrawFooter(StringBuilder sb, int pageNum)
+        private static void DrawFooter(StringBuilder sb, int pageNum, string footerNote)
         {
             DrawLine(sb, Margin, Margin + 18, PageWidth - Margin, Margin + 18, "0.80 0.84 0.90", 0.6);
-            DrawText(sb, "F1", 8.5, Margin, Margin + 6, "Thank you for choosing COLLAINE RAC!", "0.35 0.35 0.35");
+            string note = string.IsNullOrWhiteSpace(footerNote) ? "Thank you for your business!" : footerNote;
+            DrawText(sb, "F1", 8.5, Margin, Margin + 6, Truncate(note, 86), "0.35 0.35 0.35");
             DrawText(sb, "F1", 8.5, PageWidth - Margin - 45, Margin + 6, "Page " + pageNum, "0.35 0.35 0.35");
         }
 

@@ -20,6 +20,7 @@ namespace test1
             this.pnlSidebar = new System.Windows.Forms.Panel();
             this.btnSignOut = new System.Windows.Forms.Button();
             this.pnlSubAdmin = new System.Windows.Forms.Panel();
+            this.btnSubSystemSettings = new System.Windows.Forms.Button();
             this.btnSubUsers = new System.Windows.Forms.Button();
             this.btnSubMasterData = new System.Windows.Forms.Button();
             this.btnNavAdmin = new System.Windows.Forms.Button();
@@ -36,6 +37,7 @@ namespace test1
             this.btnSubPayments = new System.Windows.Forms.Button();
             this.btnSubFullSale = new System.Windows.Forms.Button();
             this.btnSubNewSale = new System.Windows.Forms.Button();
+            this.btnSubContractResolutions = new System.Windows.Forms.Button();
             this.btnNavSales = new System.Windows.Forms.Button();
             this.btnNavDashboard = new System.Windows.Forms.Button();
             this.pnlBrand = new System.Windows.Forms.Panel();
@@ -55,6 +57,7 @@ namespace test1
             this.colAmountDue = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colContact = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.pnlUpcomingToolbar = new System.Windows.Forms.Panel();
+            this.btnViewCustomerId = new System.Windows.Forms.Button();
             this.btnExcel = new System.Windows.Forms.Button();
             this.btnSearch = new System.Windows.Forms.Button();
             this.txtSearch = new System.Windows.Forms.TextBox();
@@ -63,6 +66,7 @@ namespace test1
             this.lblUpcomingTitle = new System.Windows.Forms.Label();
             this.pnlLowStockSection = new System.Windows.Forms.Panel();
             this.dgvLowStock = new System.Windows.Forms.DataGridView();
+            this.colLowStatus = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colLowItemID = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colLowBrand = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colLowModel = new System.Windows.Forms.DataGridViewTextBoxColumn();
@@ -70,20 +74,25 @@ namespace test1
             this.colLowHP = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colLowInverter = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colLowStockQty = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colLowThreshold = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.pnlLowStockToolbar = new System.Windows.Forms.Panel();
             this.btnExcelLowStock = new System.Windows.Forms.Button();
             this.lblLowStockTitle = new System.Windows.Forms.Label();
             this.tlpMetrics = new System.Windows.Forms.TableLayoutPanel();
-            this.grpMetricStock = new System.Windows.Forms.GroupBox();
+            this.grpMetricStock = new System.Windows.Forms.Panel();
+            this.lblTitleStock = new System.Windows.Forms.Label();
             this.btnInfoStock = new System.Windows.Forms.Button();
             this.lblCountStock = new System.Windows.Forms.Label();
-            this.grpMetricLowStock = new System.Windows.Forms.GroupBox();
+            this.grpMetricLowStock = new System.Windows.Forms.Panel();
+            this.lblTitleLowStock = new System.Windows.Forms.Label();
             this.btnInfoLowStock = new System.Windows.Forms.Button();
             this.lblCountLowStock = new System.Windows.Forms.Label();
-            this.grpMetricContracts = new System.Windows.Forms.GroupBox();
+            this.grpMetricContracts = new System.Windows.Forms.Panel();
+            this.lblTitleContracts = new System.Windows.Forms.Label();
             this.btnInfoContracts = new System.Windows.Forms.Button();
             this.lblCountContracts = new System.Windows.Forms.Label();
-            this.grpMetricOverdue = new System.Windows.Forms.GroupBox();
+            this.grpMetricOverdue = new System.Windows.Forms.Panel();
+            this.lblTitleOverdue = new System.Windows.Forms.Label();
             this.btnInfoOverdue = new System.Windows.Forms.Button();
             this.lblCountOverdue = new System.Windows.Forms.Label();
             this.pnlSidebar.SuspendLayout();
@@ -138,7 +147,7 @@ namespace test1
             this.btnSignOut.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnSignOut.Font = new System.Drawing.Font("Segoe UI Semibold", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.btnSignOut.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(150)))), ((int)(((byte)(150)))));
-            this.btnSignOut.Location = new System.Drawing.Point(0, 765);
+            this.btnSignOut.Location = new System.Drawing.Point(0, 844);
             this.btnSignOut.Name = "btnSignOut";
             this.btnSignOut.Padding = new System.Windows.Forms.Padding(15, 0, 0, 0);
             this.btnSignOut.Size = new System.Drawing.Size(223, 45);
@@ -151,13 +160,31 @@ namespace test1
             // pnlSubAdmin
             // 
             this.pnlSubAdmin.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(45)))), ((int)(((byte)(85)))));
+            this.pnlSubAdmin.Controls.Add(this.btnSubSystemSettings);
             this.pnlSubAdmin.Controls.Add(this.btnSubUsers);
             this.pnlSubAdmin.Controls.Add(this.btnSubMasterData);
             this.pnlSubAdmin.Dock = System.Windows.Forms.DockStyle.Top;
-            this.pnlSubAdmin.Location = new System.Drawing.Point(0, 685);
+            this.pnlSubAdmin.Location = new System.Drawing.Point(0, 725);
             this.pnlSubAdmin.Name = "pnlSubAdmin";
-            this.pnlSubAdmin.Size = new System.Drawing.Size(223, 80);
+            this.pnlSubAdmin.Size = new System.Drawing.Size(223, 119);
             this.pnlSubAdmin.TabIndex = 9;
+            // 
+            // btnSubSystemSettings
+            // 
+            this.btnSubSystemSettings.Dock = System.Windows.Forms.DockStyle.Top;
+            this.btnSubSystemSettings.FlatAppearance.BorderSize = 0;
+            this.btnSubSystemSettings.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnSubSystemSettings.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnSubSystemSettings.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(220)))), ((int)(((byte)(235)))), ((int)(((byte)(255)))));
+            this.btnSubSystemSettings.Location = new System.Drawing.Point(0, 80);
+            this.btnSubSystemSettings.Name = "btnSubSystemSettings";
+            this.btnSubSystemSettings.Padding = new System.Windows.Forms.Padding(35, 0, 0, 0);
+            this.btnSubSystemSettings.Size = new System.Drawing.Size(223, 40);
+            this.btnSubSystemSettings.TabIndex = 2;
+            this.btnSubSystemSettings.Text = "⚙️ System && Installment Settings";
+            this.btnSubSystemSettings.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.btnSubSystemSettings.UseVisualStyleBackColor = true;
+            this.btnSubSystemSettings.Click += new System.EventHandler(this.btnSubSystemSettings_Click);
             // 
             // btnSubUsers
             // 
@@ -200,7 +227,7 @@ namespace test1
             this.btnNavAdmin.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnNavAdmin.Font = new System.Drawing.Font("Segoe UI Semibold", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.btnNavAdmin.ForeColor = System.Drawing.Color.White;
-            this.btnNavAdmin.Location = new System.Drawing.Point(0, 640);
+            this.btnNavAdmin.Location = new System.Drawing.Point(0, 680);
             this.btnNavAdmin.Name = "btnNavAdmin";
             this.btnNavAdmin.Padding = new System.Windows.Forms.Padding(15, 0, 0, 0);
             this.btnNavAdmin.Size = new System.Drawing.Size(223, 45);
@@ -215,7 +242,7 @@ namespace test1
             this.pnlSubProcurement.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(45)))), ((int)(((byte)(85)))));
             this.pnlSubProcurement.Controls.Add(this.btnSubPOs);
             this.pnlSubProcurement.Dock = System.Windows.Forms.DockStyle.Top;
-            this.pnlSubProcurement.Location = new System.Drawing.Point(0, 600);
+            this.pnlSubProcurement.Location = new System.Drawing.Point(0, 640);
             this.pnlSubProcurement.Name = "pnlSubProcurement";
             this.pnlSubProcurement.Size = new System.Drawing.Size(223, 40);
             this.pnlSubProcurement.TabIndex = 7;
@@ -244,7 +271,7 @@ namespace test1
             this.btnNavProcurement.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnNavProcurement.Font = new System.Drawing.Font("Segoe UI Semibold", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.btnNavProcurement.ForeColor = System.Drawing.Color.White;
-            this.btnNavProcurement.Location = new System.Drawing.Point(0, 555);
+            this.btnNavProcurement.Location = new System.Drawing.Point(0, 595);
             this.btnNavProcurement.Name = "btnNavProcurement";
             this.btnNavProcurement.Padding = new System.Windows.Forms.Padding(15, 0, 0, 0);
             this.btnNavProcurement.Size = new System.Drawing.Size(223, 45);
@@ -259,7 +286,7 @@ namespace test1
             this.pnlSubInventory.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(45)))), ((int)(((byte)(85)))));
             this.pnlSubInventory.Controls.Add(this.btnSubStocks);
             this.pnlSubInventory.Dock = System.Windows.Forms.DockStyle.Top;
-            this.pnlSubInventory.Location = new System.Drawing.Point(0, 515);
+            this.pnlSubInventory.Location = new System.Drawing.Point(0, 555);
             this.pnlSubInventory.Name = "pnlSubInventory";
             this.pnlSubInventory.Size = new System.Drawing.Size(223, 40);
             this.pnlSubInventory.TabIndex = 5;
@@ -288,7 +315,7 @@ namespace test1
             this.btnNavInventory.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnNavInventory.Font = new System.Drawing.Font("Segoe UI Semibold", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.btnNavInventory.ForeColor = System.Drawing.Color.White;
-            this.btnNavInventory.Location = new System.Drawing.Point(0, 470);
+            this.btnNavInventory.Location = new System.Drawing.Point(0, 510);
             this.btnNavInventory.Name = "btnNavInventory";
             this.btnNavInventory.Padding = new System.Windows.Forms.Padding(15, 0, 0, 0);
             this.btnNavInventory.Size = new System.Drawing.Size(223, 45);
@@ -307,10 +334,11 @@ namespace test1
             this.pnlSubSales.Controls.Add(this.btnSubPayments);
             this.pnlSubSales.Controls.Add(this.btnSubFullSale);
             this.pnlSubSales.Controls.Add(this.btnSubNewSale);
+            this.pnlSubSales.Controls.Add(this.btnSubContractResolutions);
             this.pnlSubSales.Dock = System.Windows.Forms.DockStyle.Top;
             this.pnlSubSales.Location = new System.Drawing.Point(0, 230);
             this.pnlSubSales.Name = "pnlSubSales";
-            this.pnlSubSales.Size = new System.Drawing.Size(223, 240);
+            this.pnlSubSales.Size = new System.Drawing.Size(223, 280);
             this.pnlSubSales.TabIndex = 3;
             // 
             // btnSubCustomers
@@ -320,7 +348,7 @@ namespace test1
             this.btnSubCustomers.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnSubCustomers.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.btnSubCustomers.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(220)))), ((int)(((byte)(235)))), ((int)(((byte)(255)))));
-            this.btnSubCustomers.Location = new System.Drawing.Point(0, 200);
+            this.btnSubCustomers.Location = new System.Drawing.Point(0, 240);
             this.btnSubCustomers.Name = "btnSubCustomers";
             this.btnSubCustomers.Padding = new System.Windows.Forms.Padding(35, 0, 0, 0);
             this.btnSubCustomers.Size = new System.Drawing.Size(223, 40);
@@ -337,7 +365,7 @@ namespace test1
             this.btnSubInstallations.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnSubInstallations.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.btnSubInstallations.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(220)))), ((int)(((byte)(235)))), ((int)(((byte)(255)))));
-            this.btnSubInstallations.Location = new System.Drawing.Point(0, 160);
+            this.btnSubInstallations.Location = new System.Drawing.Point(0, 200);
             this.btnSubInstallations.Name = "btnSubInstallations";
             this.btnSubInstallations.Padding = new System.Windows.Forms.Padding(35, 0, 0, 0);
             this.btnSubInstallations.Size = new System.Drawing.Size(223, 40);
@@ -354,7 +382,7 @@ namespace test1
             this.btnSubTransactionLog.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnSubTransactionLog.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.btnSubTransactionLog.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(220)))), ((int)(((byte)(235)))), ((int)(((byte)(255)))));
-            this.btnSubTransactionLog.Location = new System.Drawing.Point(0, 120);
+            this.btnSubTransactionLog.Location = new System.Drawing.Point(0, 160);
             this.btnSubTransactionLog.Name = "btnSubTransactionLog";
             this.btnSubTransactionLog.Padding = new System.Windows.Forms.Padding(35, 0, 0, 0);
             this.btnSubTransactionLog.Size = new System.Drawing.Size(223, 40);
@@ -371,7 +399,7 @@ namespace test1
             this.btnSubPayments.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnSubPayments.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.btnSubPayments.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(220)))), ((int)(((byte)(235)))), ((int)(((byte)(255)))));
-            this.btnSubPayments.Location = new System.Drawing.Point(0, 80);
+            this.btnSubPayments.Location = new System.Drawing.Point(0, 120);
             this.btnSubPayments.Name = "btnSubPayments";
             this.btnSubPayments.Padding = new System.Windows.Forms.Padding(35, 0, 0, 0);
             this.btnSubPayments.Size = new System.Drawing.Size(223, 40);
@@ -388,7 +416,7 @@ namespace test1
             this.btnSubFullSale.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnSubFullSale.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.btnSubFullSale.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(220)))), ((int)(((byte)(235)))), ((int)(((byte)(255)))));
-            this.btnSubFullSale.Location = new System.Drawing.Point(0, 40);
+            this.btnSubFullSale.Location = new System.Drawing.Point(0, 80);
             this.btnSubFullSale.Name = "btnSubFullSale";
             this.btnSubFullSale.Padding = new System.Windows.Forms.Padding(35, 0, 0, 0);
             this.btnSubFullSale.Size = new System.Drawing.Size(223, 40);
@@ -405,7 +433,7 @@ namespace test1
             this.btnSubNewSale.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnSubNewSale.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.btnSubNewSale.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(220)))), ((int)(((byte)(235)))), ((int)(((byte)(255)))));
-            this.btnSubNewSale.Location = new System.Drawing.Point(0, 0);
+            this.btnSubNewSale.Location = new System.Drawing.Point(0, 40);
             this.btnSubNewSale.Name = "btnSubNewSale";
             this.btnSubNewSale.Padding = new System.Windows.Forms.Padding(35, 0, 0, 0);
             this.btnSubNewSale.Size = new System.Drawing.Size(223, 40);
@@ -414,6 +442,24 @@ namespace test1
             this.btnSubNewSale.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             this.btnSubNewSale.UseVisualStyleBackColor = true;
             this.btnSubNewSale.Click += new System.EventHandler(this.btnSubNewSale_Click);
+            // 
+            // btnSubContractResolutions
+            // 
+            this.btnSubContractResolutions.Dock = System.Windows.Forms.DockStyle.Top;
+            this.btnSubContractResolutions.FlatAppearance.BorderSize = 0;
+            this.btnSubContractResolutions.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnSubContractResolutions.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnSubContractResolutions.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(220)))), ((int)(((byte)(235)))), ((int)(((byte)(255)))));
+            this.btnSubContractResolutions.Location = new System.Drawing.Point(0, 0);
+            this.btnSubContractResolutions.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.btnSubContractResolutions.Name = "btnSubContractResolutions";
+            this.btnSubContractResolutions.Padding = new System.Windows.Forms.Padding(35, 0, 0, 0);
+            this.btnSubContractResolutions.Size = new System.Drawing.Size(223, 40);
+            this.btnSubContractResolutions.TabIndex = 6;
+            this.btnSubContractResolutions.Text = "⚠ Delinquency & Recovery";
+            this.btnSubContractResolutions.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.btnSubContractResolutions.UseVisualStyleBackColor = true;
+            this.btnSubContractResolutions.Click += new System.EventHandler(this.btnSubContractResolutions_Click);
             // 
             // btnNavSales
             // 
@@ -512,9 +558,10 @@ namespace test1
             this.lblCurrentViewTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(28)))), ((int)(((byte)(61)))), ((int)(((byte)(115)))));
             this.lblCurrentViewTitle.Location = new System.Drawing.Point(20, 19);
             this.lblCurrentViewTitle.Name = "lblCurrentViewTitle";
-            this.lblCurrentViewTitle.Size = new System.Drawing.Size(412, 25);
+            this.lblCurrentViewTitle.Size = new System.Drawing.Size(428, 25);
             this.lblCurrentViewTitle.TabIndex = 0;
             this.lblCurrentViewTitle.Text = "Dashboard Overview && Operations Summary";
+            this.lblCurrentViewTitle.UseMnemonic = false;
             // 
             // pnlContent
             // 
@@ -626,6 +673,7 @@ namespace test1
             // 
             // pnlUpcomingToolbar
             // 
+            this.pnlUpcomingToolbar.Controls.Add(this.btnViewCustomerId);
             this.pnlUpcomingToolbar.Controls.Add(this.btnExcel);
             this.pnlUpcomingToolbar.Controls.Add(this.btnSearch);
             this.pnlUpcomingToolbar.Controls.Add(this.txtSearch);
@@ -638,6 +686,22 @@ namespace test1
             this.pnlUpcomingToolbar.Name = "pnlUpcomingToolbar";
             this.pnlUpcomingToolbar.Size = new System.Drawing.Size(990, 34);
             this.pnlUpcomingToolbar.TabIndex = 0;
+            // 
+            // btnViewCustomerId
+            // 
+            this.btnViewCustomerId.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.btnViewCustomerId.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(28)))), ((int)(((byte)(61)))), ((int)(((byte)(115)))));
+            this.btnViewCustomerId.FlatAppearance.BorderSize = 0;
+            this.btnViewCustomerId.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnViewCustomerId.Font = new System.Drawing.Font("Segoe UI Semibold", 8.5F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnViewCustomerId.ForeColor = System.Drawing.Color.White;
+            this.btnViewCustomerId.Location = new System.Drawing.Point(281, 4);
+            this.btnViewCustomerId.Name = "btnViewCustomerId";
+            this.btnViewCustomerId.Size = new System.Drawing.Size(142, 24);
+            this.btnViewCustomerId.TabIndex = 6;
+            this.btnViewCustomerId.Text = "🪪 View Customer ID";
+            this.btnViewCustomerId.UseVisualStyleBackColor = false;
+            this.btnViewCustomerId.Click += new System.EventHandler(this.btnViewCustomerId_Click);
             // 
             // btnExcel
             // 
@@ -725,13 +789,15 @@ namespace test1
             this.dgvLowStock.BackgroundColor = System.Drawing.Color.White;
             this.dgvLowStock.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             this.dgvLowStock.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
+            this.colLowStatus,
             this.colLowItemID,
             this.colLowBrand,
             this.colLowModel,
             this.colLowType,
             this.colLowHP,
             this.colLowInverter,
-            this.colLowStockQty});
+            this.colLowStockQty,
+            this.colLowThreshold});
             this.dgvLowStock.Dock = System.Windows.Forms.DockStyle.Fill;
             this.dgvLowStock.Location = new System.Drawing.Point(0, 34);
             this.dgvLowStock.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
@@ -743,6 +809,14 @@ namespace test1
             this.dgvLowStock.Size = new System.Drawing.Size(990, 185);
             this.dgvLowStock.TabIndex = 1;
             this.dgvLowStock.CellFormatting += new System.Windows.Forms.DataGridViewCellFormattingEventHandler(this.dgvLowStock_CellFormatting);
+            // 
+            // colLowStatus
+            // 
+            this.colLowStatus.FillWeight = 75F;
+            this.colLowStatus.HeaderText = "Stock Status";
+            this.colLowStatus.MinimumWidth = 6;
+            this.colLowStatus.Name = "colLowStatus";
+            this.colLowStatus.ReadOnly = true;
             // 
             // colLowItemID
             // 
@@ -794,11 +868,19 @@ namespace test1
             // 
             // colLowStockQty
             // 
-            this.colLowStockQty.FillWeight = 60F;
+            this.colLowStockQty.FillWeight = 55F;
             this.colLowStockQty.HeaderText = "Stock Left";
             this.colLowStockQty.MinimumWidth = 6;
             this.colLowStockQty.Name = "colLowStockQty";
             this.colLowStockQty.ReadOnly = true;
+            // 
+            // colLowThreshold
+            // 
+            this.colLowThreshold.FillWeight = 55F;
+            this.colLowThreshold.HeaderText = "Alert At (≤)";
+            this.colLowThreshold.MinimumWidth = 6;
+            this.colLowThreshold.Name = "colLowThreshold";
+            this.colLowThreshold.ReadOnly = true;
             // 
             // pnlLowStockToolbar
             // 
@@ -836,9 +918,9 @@ namespace test1
             this.lblLowStockTitle.Location = new System.Drawing.Point(0, 6);
             this.lblLowStockTitle.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
             this.lblLowStockTitle.Name = "lblLowStockTitle";
-            this.lblLowStockTitle.Size = new System.Drawing.Size(264, 20);
+            this.lblLowStockTitle.Size = new System.Drawing.Size(249, 20);
             this.lblLowStockTitle.TabIndex = 0;
-            this.lblLowStockTitle.Text = "Almost Out of Stock ACs (Stock ≤ 5)";
+            this.lblLowStockTitle.Text = "Low Stock and Out of Stock Items ";
             // 
             // tlpMetrics
             // 
@@ -864,6 +946,7 @@ namespace test1
             // grpMetricStock
             // 
             this.grpMetricStock.BackColor = System.Drawing.Color.White;
+            this.grpMetricStock.Controls.Add(this.lblTitleStock);
             this.grpMetricStock.Controls.Add(this.btnInfoStock);
             this.grpMetricStock.Controls.Add(this.lblCountStock);
             this.grpMetricStock.Dock = System.Windows.Forms.DockStyle.Fill;
@@ -872,28 +955,38 @@ namespace test1
             this.grpMetricStock.Location = new System.Drawing.Point(0, 0);
             this.grpMetricStock.Margin = new System.Windows.Forms.Padding(0, 0, 8, 0);
             this.grpMetricStock.Name = "grpMetricStock";
+            this.grpMetricStock.Padding = new System.Windows.Forms.Padding(3, 3, 3, 3);
             this.grpMetricStock.Size = new System.Drawing.Size(239, 115);
             this.grpMetricStock.TabIndex = 0;
-            this.grpMetricStock.TabStop = false;
-            this.grpMetricStock.Text = "📦 Available ACs in Stock";
+            // 
+            // lblTitleStock
+            // 
+            this.lblTitleStock.AutoSize = true;
+            this.lblTitleStock.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblTitleStock.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(21)))), ((int)(((byte)(128)))), ((int)(((byte)(61)))));
+            this.lblTitleStock.Location = new System.Drawing.Point(10, 10);
+            this.lblTitleStock.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
+            this.lblTitleStock.Name = "lblTitleStock";
+            this.lblTitleStock.Size = new System.Drawing.Size(157, 17);
+            this.lblTitleStock.TabIndex = 2;
+            this.lblTitleStock.Text = "📦 Available ACs in Stock";
             // 
             // btnInfoStock
             // 
             this.btnInfoStock.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.btnInfoStock.Location = new System.Drawing.Point(209, 18);
+            this.btnInfoStock.Location = new System.Drawing.Point(209, 8);
             this.btnInfoStock.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.btnInfoStock.Name = "btnInfoStock";
             this.btnInfoStock.Size = new System.Drawing.Size(21, 23);
             this.btnInfoStock.TabIndex = 1;
             this.btnInfoStock.UseVisualStyleBackColor = true;
-            this.btnInfoStock.Click += new System.EventHandler(this.btnInfoStock_Click);
             // 
             // lblCountStock
             // 
             this.lblCountStock.AutoSize = true;
             this.lblCountStock.Font = new System.Drawing.Font("Segoe UI", 32F, System.Drawing.FontStyle.Bold);
             this.lblCountStock.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(21)))), ((int)(((byte)(128)))), ((int)(((byte)(61)))));
-            this.lblCountStock.Location = new System.Drawing.Point(18, 35);
+            this.lblCountStock.Location = new System.Drawing.Point(18, 39);
             this.lblCountStock.Name = "lblCountStock";
             this.lblCountStock.Size = new System.Drawing.Size(50, 59);
             this.lblCountStock.TabIndex = 0;
@@ -902,6 +995,7 @@ namespace test1
             // grpMetricLowStock
             // 
             this.grpMetricLowStock.BackColor = System.Drawing.Color.White;
+            this.grpMetricLowStock.Controls.Add(this.lblTitleLowStock);
             this.grpMetricLowStock.Controls.Add(this.btnInfoLowStock);
             this.grpMetricLowStock.Controls.Add(this.lblCountLowStock);
             this.grpMetricLowStock.Dock = System.Windows.Forms.DockStyle.Fill;
@@ -910,15 +1004,26 @@ namespace test1
             this.grpMetricLowStock.Location = new System.Drawing.Point(253, 0);
             this.grpMetricLowStock.Margin = new System.Windows.Forms.Padding(6, 0, 6, 0);
             this.grpMetricLowStock.Name = "grpMetricLowStock";
+            this.grpMetricLowStock.Padding = new System.Windows.Forms.Padding(3, 3, 3, 3);
             this.grpMetricLowStock.Size = new System.Drawing.Size(235, 115);
             this.grpMetricLowStock.TabIndex = 1;
-            this.grpMetricLowStock.TabStop = false;
-            this.grpMetricLowStock.Text = "📉 Almost Out of Stock ACs";
+            // 
+            // lblTitleLowStock
+            // 
+            this.lblTitleLowStock.AutoSize = true;
+            this.lblTitleLowStock.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblTitleLowStock.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(180)))), ((int)(((byte)(83)))), ((int)(((byte)(9)))));
+            this.lblTitleLowStock.Location = new System.Drawing.Point(10, 10);
+            this.lblTitleLowStock.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
+            this.lblTitleLowStock.Name = "lblTitleLowStock";
+            this.lblTitleLowStock.Size = new System.Drawing.Size(97, 17);
+            this.lblTitleLowStock.TabIndex = 2;
+            this.lblTitleLowStock.Text = "📉 Stock Alerts";
             // 
             // btnInfoLowStock
             // 
             this.btnInfoLowStock.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.btnInfoLowStock.Location = new System.Drawing.Point(205, 18);
+            this.btnInfoLowStock.Location = new System.Drawing.Point(205, 8);
             this.btnInfoLowStock.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.btnInfoLowStock.Name = "btnInfoLowStock";
             this.btnInfoLowStock.Size = new System.Drawing.Size(21, 23);
@@ -930,7 +1035,7 @@ namespace test1
             this.lblCountLowStock.AutoSize = true;
             this.lblCountLowStock.Font = new System.Drawing.Font("Segoe UI", 32F, System.Drawing.FontStyle.Bold);
             this.lblCountLowStock.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(180)))), ((int)(((byte)(83)))), ((int)(((byte)(9)))));
-            this.lblCountLowStock.Location = new System.Drawing.Point(18, 35);
+            this.lblCountLowStock.Location = new System.Drawing.Point(18, 39);
             this.lblCountLowStock.Name = "lblCountLowStock";
             this.lblCountLowStock.Size = new System.Drawing.Size(50, 59);
             this.lblCountLowStock.TabIndex = 0;
@@ -939,6 +1044,7 @@ namespace test1
             // grpMetricContracts
             // 
             this.grpMetricContracts.BackColor = System.Drawing.Color.White;
+            this.grpMetricContracts.Controls.Add(this.lblTitleContracts);
             this.grpMetricContracts.Controls.Add(this.btnInfoContracts);
             this.grpMetricContracts.Controls.Add(this.lblCountContracts);
             this.grpMetricContracts.Dock = System.Windows.Forms.DockStyle.Fill;
@@ -947,15 +1053,26 @@ namespace test1
             this.grpMetricContracts.Location = new System.Drawing.Point(500, 0);
             this.grpMetricContracts.Margin = new System.Windows.Forms.Padding(6, 0, 6, 0);
             this.grpMetricContracts.Name = "grpMetricContracts";
+            this.grpMetricContracts.Padding = new System.Windows.Forms.Padding(3, 3, 3, 3);
             this.grpMetricContracts.Size = new System.Drawing.Size(235, 115);
             this.grpMetricContracts.TabIndex = 2;
-            this.grpMetricContracts.TabStop = false;
-            this.grpMetricContracts.Text = "📋 Active Installments";
+            // 
+            // lblTitleContracts
+            // 
+            this.lblTitleContracts.AutoSize = true;
+            this.lblTitleContracts.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblTitleContracts.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(28)))), ((int)(((byte)(61)))), ((int)(((byte)(115)))));
+            this.lblTitleContracts.Location = new System.Drawing.Point(10, 10);
+            this.lblTitleContracts.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
+            this.lblTitleContracts.Name = "lblTitleContracts";
+            this.lblTitleContracts.Size = new System.Drawing.Size(133, 17);
+            this.lblTitleContracts.TabIndex = 2;
+            this.lblTitleContracts.Text = "📋 Active Installments";
             // 
             // btnInfoContracts
             // 
             this.btnInfoContracts.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.btnInfoContracts.Location = new System.Drawing.Point(205, 18);
+            this.btnInfoContracts.Location = new System.Drawing.Point(205, 8);
             this.btnInfoContracts.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.btnInfoContracts.Name = "btnInfoContracts";
             this.btnInfoContracts.Size = new System.Drawing.Size(21, 23);
@@ -967,7 +1084,7 @@ namespace test1
             this.lblCountContracts.AutoSize = true;
             this.lblCountContracts.Font = new System.Drawing.Font("Segoe UI", 32F, System.Drawing.FontStyle.Bold);
             this.lblCountContracts.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(28)))), ((int)(((byte)(61)))), ((int)(((byte)(115)))));
-            this.lblCountContracts.Location = new System.Drawing.Point(18, 35);
+            this.lblCountContracts.Location = new System.Drawing.Point(18, 39);
             this.lblCountContracts.Name = "lblCountContracts";
             this.lblCountContracts.Size = new System.Drawing.Size(50, 59);
             this.lblCountContracts.TabIndex = 0;
@@ -976,6 +1093,7 @@ namespace test1
             // grpMetricOverdue
             // 
             this.grpMetricOverdue.BackColor = System.Drawing.Color.White;
+            this.grpMetricOverdue.Controls.Add(this.lblTitleOverdue);
             this.grpMetricOverdue.Controls.Add(this.btnInfoOverdue);
             this.grpMetricOverdue.Controls.Add(this.lblCountOverdue);
             this.grpMetricOverdue.Dock = System.Windows.Forms.DockStyle.Fill;
@@ -984,16 +1102,26 @@ namespace test1
             this.grpMetricOverdue.Location = new System.Drawing.Point(749, 0);
             this.grpMetricOverdue.Margin = new System.Windows.Forms.Padding(8, 0, 0, 0);
             this.grpMetricOverdue.Name = "grpMetricOverdue";
+            this.grpMetricOverdue.Padding = new System.Windows.Forms.Padding(3, 3, 3, 3);
             this.grpMetricOverdue.Size = new System.Drawing.Size(241, 115);
             this.grpMetricOverdue.TabIndex = 3;
-            this.grpMetricOverdue.TabStop = false;
-            this.grpMetricOverdue.Text = "⚠️ Overdue Collections";
-            this.grpMetricOverdue.Enter += new System.EventHandler(this.grpMetricOverdue_Enter);
+            // 
+            // lblTitleOverdue
+            // 
+            this.lblTitleOverdue.AutoSize = true;
+            this.lblTitleOverdue.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblTitleOverdue.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(180)))), ((int)(((byte)(40)))), ((int)(((byte)(40)))));
+            this.lblTitleOverdue.Location = new System.Drawing.Point(10, 10);
+            this.lblTitleOverdue.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
+            this.lblTitleOverdue.Name = "lblTitleOverdue";
+            this.lblTitleOverdue.Size = new System.Drawing.Size(147, 17);
+            this.lblTitleOverdue.TabIndex = 2;
+            this.lblTitleOverdue.Text = "⚠️ Overdue Collections";
             // 
             // btnInfoOverdue
             // 
             this.btnInfoOverdue.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.btnInfoOverdue.Location = new System.Drawing.Point(211, 18);
+            this.btnInfoOverdue.Location = new System.Drawing.Point(211, 8);
             this.btnInfoOverdue.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.btnInfoOverdue.Name = "btnInfoOverdue";
             this.btnInfoOverdue.Size = new System.Drawing.Size(21, 23);
@@ -1005,7 +1133,7 @@ namespace test1
             this.lblCountOverdue.AutoSize = true;
             this.lblCountOverdue.Font = new System.Drawing.Font("Segoe UI", 32F, System.Drawing.FontStyle.Bold);
             this.lblCountOverdue.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(185)))), ((int)(((byte)(28)))), ((int)(((byte)(28)))));
-            this.lblCountOverdue.Location = new System.Drawing.Point(18, 35);
+            this.lblCountOverdue.Location = new System.Drawing.Point(18, 39);
             this.lblCountOverdue.Name = "lblCountOverdue";
             this.lblCountOverdue.Size = new System.Drawing.Size(50, 59);
             this.lblCountOverdue.TabIndex = 0;
@@ -1070,6 +1198,7 @@ namespace test1
         private System.Windows.Forms.Button btnSubTransactionLog;
         private System.Windows.Forms.Button btnSubInstallations;
         private System.Windows.Forms.Button btnSubCustomers;
+        private System.Windows.Forms.Button btnSubContractResolutions;
         private System.Windows.Forms.Button btnNavInventory;
         private System.Windows.Forms.Panel pnlSubInventory;
         private System.Windows.Forms.Button btnSubStocks;
@@ -1080,6 +1209,7 @@ namespace test1
         private System.Windows.Forms.Panel pnlSubAdmin;
         private System.Windows.Forms.Button btnSubMasterData;
         private System.Windows.Forms.Button btnSubUsers;
+        private System.Windows.Forms.Button btnSubSystemSettings;
         private System.Windows.Forms.Button btnSignOut;
         private System.Windows.Forms.Panel pnlHeader;
         private System.Windows.Forms.Label lblCurrentViewTitle;
@@ -1095,6 +1225,7 @@ namespace test1
         private System.Windows.Forms.Label lblLowStockTitle;
         private System.Windows.Forms.Button btnExcelLowStock;
         private System.Windows.Forms.DataGridView dgvLowStock;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colLowStatus;
         private System.Windows.Forms.DataGridViewTextBoxColumn colLowItemID;
         private System.Windows.Forms.DataGridViewTextBoxColumn colLowBrand;
         private System.Windows.Forms.DataGridViewTextBoxColumn colLowModel;
@@ -1102,16 +1233,21 @@ namespace test1
         private System.Windows.Forms.DataGridViewTextBoxColumn colLowHP;
         private System.Windows.Forms.DataGridViewTextBoxColumn colLowInverter;
         private System.Windows.Forms.DataGridViewTextBoxColumn colLowStockQty;
-        private System.Windows.Forms.GroupBox grpMetricStock;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colLowThreshold;
+        private System.Windows.Forms.Panel grpMetricStock;
+        private System.Windows.Forms.Label lblTitleStock;
         private System.Windows.Forms.Button btnInfoStock;
         private System.Windows.Forms.Label lblCountStock;
-        private System.Windows.Forms.GroupBox grpMetricLowStock;
+        private System.Windows.Forms.Panel grpMetricLowStock;
+        private System.Windows.Forms.Label lblTitleLowStock;
         private System.Windows.Forms.Button btnInfoLowStock;
         private System.Windows.Forms.Label lblCountLowStock;
-        private System.Windows.Forms.GroupBox grpMetricContracts;
+        private System.Windows.Forms.Panel grpMetricContracts;
+        private System.Windows.Forms.Label lblTitleContracts;
         private System.Windows.Forms.Button btnInfoContracts;
         private System.Windows.Forms.Label lblCountContracts;
-        private System.Windows.Forms.GroupBox grpMetricOverdue;
+        private System.Windows.Forms.Panel grpMetricOverdue;
+        private System.Windows.Forms.Label lblTitleOverdue;
         private System.Windows.Forms.Button btnInfoOverdue;
         private System.Windows.Forms.Label lblCountOverdue;
         private System.Windows.Forms.Label lblUpcomingTitle;
@@ -1126,5 +1262,6 @@ namespace test1
         private System.Windows.Forms.Label lblSearch;
         private System.Windows.Forms.ComboBox cmbFilter;
         private System.Windows.Forms.Button btnExcel;
+        private System.Windows.Forms.Button btnViewCustomerId;
     }
 }

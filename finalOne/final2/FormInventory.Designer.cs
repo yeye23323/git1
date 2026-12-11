@@ -36,10 +36,20 @@ namespace test1
             this.colInverter = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colSerial = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colCashPrice = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            this.colInstallPrice = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colStockQty = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colLowThreshold = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.pnlBottomEdit = new System.Windows.Forms.Panel();
+            this.lblSelectedProduct = new System.Windows.Forms.Label();
+            this.lblEditThreshold = new System.Windows.Forms.Label();
+            this.nudEditThreshold = new System.Windows.Forms.NumericUpDown();
+            this.lblEditCashPrice = new System.Windows.Forms.Label();
+            this.nudEditCashPrice = new System.Windows.Forms.NumericUpDown();
+            this.btnSaveProductSettings = new System.Windows.Forms.Button();
             this.pnlTop.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.dgvInventory)).BeginInit();
+            this.pnlBottomEdit.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.nudEditThreshold)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.nudEditCashPrice)).BeginInit();
             this.SuspendLayout();
             // 
             // pnlTop
@@ -182,15 +192,17 @@ namespace test1
             this.colInverter,
             this.colSerial,
             this.colCashPrice,
-            this.colInstallPrice,
-            this.colStockQty});
+            this.colStockQty,
+            this.colLowThreshold});
             this.dgvInventory.Location = new System.Drawing.Point(12, 86);
             this.dgvInventory.MultiSelect = false;
             this.dgvInventory.Name = "dgvInventory";
             this.dgvInventory.ReadOnly = true;
             this.dgvInventory.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.dgvInventory.Size = new System.Drawing.Size(1052, 502);
+            this.dgvInventory.Size = new System.Drawing.Size(1052, 434);
             this.dgvInventory.TabIndex = 1;
+            this.dgvInventory.CellClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dgvInventory_CellClick);
+            this.dgvInventory.CellFormatting += new System.Windows.Forms.DataGridViewCellFormattingEventHandler(this.dgvInventory_CellFormatting);
             // 
             // colItemID
             // 
@@ -239,15 +251,9 @@ namespace test1
             // 
             // colCashPrice
             // 
-            this.colCashPrice.HeaderText = "Cash Price (₱)";
+            this.colCashPrice.HeaderText = "Selling Price (₱)";
             this.colCashPrice.Name = "colCashPrice";
             this.colCashPrice.ReadOnly = true;
-            // 
-            // colInstallPrice
-            // 
-            this.colInstallPrice.HeaderText = "Installment (₱)";
-            this.colInstallPrice.Name = "colInstallPrice";
-            this.colInstallPrice.ReadOnly = true;
             // 
             // colStockQty
             // 
@@ -256,11 +262,85 @@ namespace test1
             this.colStockQty.Name = "colStockQty";
             this.colStockQty.ReadOnly = true;
             // 
+            // colLowThreshold
+            // 
+            this.colLowThreshold.FillWeight = 55F;
+            this.colLowThreshold.HeaderText = "Alert At (≤)";
+            this.colLowThreshold.Name = "colLowThreshold";
+            this.colLowThreshold.ReadOnly = true;
+            // 
+            // pnlBottomEdit
+            // 
+            this.pnlBottomEdit.BackColor = System.Drawing.Color.White;
+            this.pnlBottomEdit.Controls.Add(this.btnSaveProductSettings);
+            this.pnlBottomEdit.Controls.Add(this.nudEditCashPrice);
+            this.pnlBottomEdit.Controls.Add(this.lblEditCashPrice);
+            this.pnlBottomEdit.Controls.Add(this.nudEditThreshold);
+            this.pnlBottomEdit.Controls.Add(this.lblEditThreshold);
+            this.pnlBottomEdit.Controls.Add(this.lblSelectedProduct);
+            this.pnlBottomEdit.Dock = System.Windows.Forms.DockStyle.Bottom;
+            this.pnlBottomEdit.Location = new System.Drawing.Point(0, 526);
+            this.pnlBottomEdit.Name = "pnlBottomEdit";
+            this.pnlBottomEdit.Size = new System.Drawing.Size(1076, 74);
+            this.pnlBottomEdit.TabIndex = 2;
+            // 
+            // lblSelectedProduct
+            // 
+            this.lblSelectedProduct.AutoSize = true;
+            this.lblSelectedProduct.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            this.lblSelectedProduct.ForeColor = System.Drawing.Color.FromArgb(28, 61, 115);
+            this.lblSelectedProduct.Location = new System.Drawing.Point(14, 10);
+            this.lblSelectedProduct.Name = "lblSelectedProduct";
+            this.lblSelectedProduct.Text = "Select an AC product above to customize its Low-Stock Alert Threshold or Pricing";
+            // 
+            // lblEditThreshold
+            // 
+            this.lblEditThreshold.AutoSize = true;
+            this.lblEditThreshold.Location = new System.Drawing.Point(14, 40);
+            this.lblEditThreshold.Text = "Low-Stock Alert At (≤):";
+            // 
+            // nudEditThreshold
+            // 
+            this.nudEditThreshold.Location = new System.Drawing.Point(155, 37);
+            this.nudEditThreshold.Maximum = 1000;
+            this.nudEditThreshold.Minimum = 0;
+            this.nudEditThreshold.Size = new System.Drawing.Size(75, 22);
+            this.nudEditThreshold.Value = 5;
+            // 
+            // lblEditCashPrice
+            // 
+            this.lblEditCashPrice.AutoSize = true;
+            this.lblEditCashPrice.Location = new System.Drawing.Point(255, 40);
+            this.lblEditCashPrice.Text = "Selling Price (₱):";
+            // 
+            // nudEditCashPrice
+            // 
+            this.nudEditCashPrice.DecimalPlaces = 2;
+            this.nudEditCashPrice.Location = new System.Drawing.Point(345, 37);
+            this.nudEditCashPrice.Maximum = 1000000;
+            this.nudEditCashPrice.Size = new System.Drawing.Size(120, 22);
+            this.nudEditCashPrice.ThousandsSeparator = true;
+            // 
+            // btnSaveProductSettings
+            // 
+            this.btnSaveProductSettings.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.btnSaveProductSettings.BackColor = System.Drawing.Color.FromArgb(28, 61, 115);
+            this.btnSaveProductSettings.FlatAppearance.BorderSize = 0;
+            this.btnSaveProductSettings.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnSaveProductSettings.Font = new System.Drawing.Font("Segoe UI Semibold", 9F, System.Drawing.FontStyle.Bold);
+            this.btnSaveProductSettings.ForeColor = System.Drawing.Color.White;
+            this.btnSaveProductSettings.Location = new System.Drawing.Point(880, 22);
+            this.btnSaveProductSettings.Size = new System.Drawing.Size(180, 34);
+            this.btnSaveProductSettings.Text = "Save Product Settings";
+            this.btnSaveProductSettings.UseVisualStyleBackColor = false;
+            this.btnSaveProductSettings.Click += new System.EventHandler(this.btnSaveProductSettings_Click);
+            // 
             // FormInventory
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(1076, 600);
+            this.Controls.Add(this.pnlBottomEdit);
             this.Controls.Add(this.dgvInventory);
             this.Controls.Add(this.pnlTop);
             this.Name = "FormInventory";
@@ -270,6 +350,10 @@ namespace test1
             this.pnlTop.ResumeLayout(false);
             this.pnlTop.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)(this.dgvInventory)).EndInit();
+            this.pnlBottomEdit.ResumeLayout(false);
+            this.pnlBottomEdit.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.nudEditThreshold)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.nudEditCashPrice)).EndInit();
             this.ResumeLayout(false);
 
         }
@@ -294,8 +378,15 @@ namespace test1
         private System.Windows.Forms.DataGridViewTextBoxColumn colInverter;
         private System.Windows.Forms.DataGridViewTextBoxColumn colSerial;
         private System.Windows.Forms.DataGridViewTextBoxColumn colCashPrice;
-        private System.Windows.Forms.DataGridViewTextBoxColumn colInstallPrice;
         private System.Windows.Forms.DataGridViewTextBoxColumn colStockQty;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colLowThreshold;
+        private System.Windows.Forms.Panel pnlBottomEdit;
+        private System.Windows.Forms.Label lblSelectedProduct;
+        private System.Windows.Forms.Label lblEditThreshold;
+        private System.Windows.Forms.NumericUpDown nudEditThreshold;
+        private System.Windows.Forms.Label lblEditCashPrice;
+        private System.Windows.Forms.NumericUpDown nudEditCashPrice;
+        private System.Windows.Forms.Button btnSaveProductSettings;
         private System.Windows.Forms.Button btnExcel;
     }
 }

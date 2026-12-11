@@ -18,10 +18,15 @@ namespace test1
         private void InitializeComponent()
         {
             this.grpCustomer = new System.Windows.Forms.GroupBox();
-            this.txtValidID = new System.Windows.Forms.TextBox();
+            this.cmbIdType = new System.Windows.Forms.ComboBox();
+            this.btnIdPhotos = new System.Windows.Forms.Button();
+            this.cmbServiceArea = new System.Windows.Forms.ComboBox();
+            this.lblServiceArea = new System.Windows.Forms.Label();
             this.lblValidID = new System.Windows.Forms.Label();
             this.txtAddress = new System.Windows.Forms.TextBox();
             this.lblAddress = new System.Windows.Forms.Label();
+            this.txtEmail = new System.Windows.Forms.TextBox();
+            this.lblEmail = new System.Windows.Forms.Label();
             this.txtContactNumber = new System.Windows.Forms.TextBox();
             this.lblContact = new System.Windows.Forms.Label();
             this.txtCustomerName = new System.Windows.Forms.TextBox();
@@ -42,6 +47,8 @@ namespace test1
             this.cmbSelectACUnit = new System.Windows.Forms.ComboBox();
             this.lblSelectAC = new System.Windows.Forms.Label();
             this.grpPayment = new System.Windows.Forms.GroupBox();
+            this.grpCalculation = new System.Windows.Forms.GroupBox();
+            this.lblCalculationBreakdown = new System.Windows.Forms.Label();
             this.lblTotalDueDisplay = new System.Windows.Forms.Label();
             this.lblTotalDueTag = new System.Windows.Forms.Label();
             this.txtReceiptRef = new System.Windows.Forms.TextBox();
@@ -51,6 +58,10 @@ namespace test1
             this.dtpContractDate = new System.Windows.Forms.DateTimePicker();
             this.lblSaleDate = new System.Windows.Forms.Label();
             this.grpInstallInfo = new System.Windows.Forms.GroupBox();
+            this.cmbWarranty = new System.Windows.Forms.ComboBox();
+            this.lblWarranty = new System.Windows.Forms.Label();
+            this.btnSelectServiceFees = new System.Windows.Forms.Button();
+            this.lblServiceFee = new System.Windows.Forms.Label();
             this.cmbTechnician = new System.Windows.Forms.ComboBox();
             this.lblTechnician = new System.Windows.Forms.Label();
             this.txtInstallationNotes = new System.Windows.Forms.TextBox();
@@ -60,15 +71,21 @@ namespace test1
             this.grpCustomer.SuspendLayout();
             this.grpACUnit.SuspendLayout();
             this.grpPayment.SuspendLayout();
+            this.grpCalculation.SuspendLayout();
             this.grpInstallInfo.SuspendLayout();
             this.SuspendLayout();
             // 
             // grpCustomer
             // 
-            this.grpCustomer.Controls.Add(this.txtValidID);
+            this.grpCustomer.Controls.Add(this.cmbIdType);
+            this.grpCustomer.Controls.Add(this.btnIdPhotos);
+            this.grpCustomer.Controls.Add(this.cmbServiceArea);
+            this.grpCustomer.Controls.Add(this.lblServiceArea);
             this.grpCustomer.Controls.Add(this.lblValidID);
             this.grpCustomer.Controls.Add(this.txtAddress);
             this.grpCustomer.Controls.Add(this.lblAddress);
+            this.grpCustomer.Controls.Add(this.txtEmail);
+            this.grpCustomer.Controls.Add(this.lblEmail);
             this.grpCustomer.Controls.Add(this.txtContactNumber);
             this.grpCustomer.Controls.Add(this.lblContact);
             this.grpCustomer.Controls.Add(this.txtCustomerName);
@@ -78,34 +95,69 @@ namespace test1
             this.grpCustomer.Font = new System.Drawing.Font("Segoe UI", 9F);
             this.grpCustomer.Location = new System.Drawing.Point(17, 45);
             this.grpCustomer.Name = "grpCustomer";
-            this.grpCustomer.Size = new System.Drawing.Size(465, 230);
+            this.grpCustomer.Size = new System.Drawing.Size(465, 240);
             this.grpCustomer.TabIndex = 1;
             this.grpCustomer.TabStop = false;
             this.grpCustomer.Text = "1. Customer Information";
             // 
-            // txtValidID
+            // cmbIdType
             // 
-            this.txtValidID.Location = new System.Drawing.Point(135, 185);
-            this.txtValidID.Name = "txtValidID";
-            this.txtValidID.Size = new System.Drawing.Size(315, 23);
-            this.txtValidID.TabIndex = 9;
+            this.cmbIdType.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cmbIdType.FormattingEnabled = true;
+            this.cmbIdType.Location = new System.Drawing.Point(135, 200);
+            this.cmbIdType.Name = "cmbIdType";
+            this.cmbIdType.Size = new System.Drawing.Size(145, 23);
+            this.cmbIdType.TabIndex = 9;
+            // 
+            // btnIdPhotos
+            // 
+            this.btnIdPhotos.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(235)))), ((int)(((byte)(242)))), ((int)(((byte)(252)))));
+            this.btnIdPhotos.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnIdPhotos.Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Bold);
+            this.btnIdPhotos.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(28)))), ((int)(((byte)(61)))), ((int)(((byte)(115)))));
+            this.btnIdPhotos.Location = new System.Drawing.Point(286, 198);
+            this.btnIdPhotos.Name = "btnIdPhotos";
+            this.btnIdPhotos.Size = new System.Drawing.Size(164, 26);
+            this.btnIdPhotos.TabIndex = 10;
+            this.btnIdPhotos.Text = "Attach ID (Front and Back)";
+            this.btnIdPhotos.UseVisualStyleBackColor = false;
+            this.btnIdPhotos.Click += new System.EventHandler(this.btnIdPhotos_Click);
+            // 
+            // cmbServiceArea
+            // 
+            this.cmbServiceArea.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cmbServiceArea.FormattingEnabled = true;
+            this.cmbServiceArea.Location = new System.Drawing.Point(135, 168);
+            this.cmbServiceArea.Name = "cmbServiceArea";
+            this.cmbServiceArea.Size = new System.Drawing.Size(315, 23);
+            this.cmbServiceArea.TabIndex = 8;
+            this.cmbServiceArea.SelectedIndexChanged += new System.EventHandler(this.cmbServiceArea_SelectedIndexChanged);
+            // 
+            // lblServiceArea
+            // 
+            this.lblServiceArea.AutoSize = true;
+            this.lblServiceArea.Location = new System.Drawing.Point(15, 171);
+            this.lblServiceArea.Name = "lblServiceArea";
+            this.lblServiceArea.Size = new System.Drawing.Size(74, 15);
+            this.lblServiceArea.TabIndex = 7;
+            this.lblServiceArea.Text = "Service Area:";
             // 
             // lblValidID
             // 
             this.lblValidID.AutoSize = true;
-            this.lblValidID.Location = new System.Drawing.Point(15, 188);
+            this.lblValidID.Location = new System.Drawing.Point(15, 203);
             this.lblValidID.Name = "lblValidID";
-            this.lblValidID.Size = new System.Drawing.Size(87, 15);
+            this.lblValidID.Size = new System.Drawing.Size(89, 15);
             this.lblValidID.TabIndex = 10;
-            this.lblValidID.Text = "Valid ID Details:";
+            this.lblValidID.Text = "Valid ID Photos:";
             // 
             // txtAddress
             // 
-            this.txtAddress.Location = new System.Drawing.Point(135, 125);
+            this.txtAddress.Location = new System.Drawing.Point(135, 122);
             this.txtAddress.Multiline = true;
             this.txtAddress.Name = "txtAddress";
             this.txtAddress.ScrollBars = System.Windows.Forms.ScrollBars.Vertical;
-            this.txtAddress.Size = new System.Drawing.Size(315, 50);
+            this.txtAddress.Size = new System.Drawing.Size(315, 38);
             this.txtAddress.TabIndex = 7;
             // 
             // lblAddress
@@ -117,11 +169,27 @@ namespace test1
             this.lblAddress.TabIndex = 11;
             this.lblAddress.Text = "Installation Addr:";
             // 
+            // txtEmail
+            // 
+            this.txtEmail.Location = new System.Drawing.Point(318, 92);
+            this.txtEmail.Name = "txtEmail";
+            this.txtEmail.Size = new System.Drawing.Size(132, 23);
+            this.txtEmail.TabIndex = 6;
+            // 
+            // lblEmail
+            // 
+            this.lblEmail.AutoSize = true;
+            this.lblEmail.Location = new System.Drawing.Point(275, 95);
+            this.lblEmail.Name = "lblEmail";
+            this.lblEmail.Size = new System.Drawing.Size(39, 15);
+            this.lblEmail.TabIndex = 12;
+            this.lblEmail.Text = "Email:";
+            // 
             // txtContactNumber
             // 
             this.txtContactNumber.Location = new System.Drawing.Point(135, 92);
             this.txtContactNumber.Name = "txtContactNumber";
-            this.txtContactNumber.Size = new System.Drawing.Size(315, 23);
+            this.txtContactNumber.Size = new System.Drawing.Size(134, 23);
             this.txtContactNumber.TabIndex = 5;
             // 
             // lblContact
@@ -185,7 +253,7 @@ namespace test1
             this.grpACUnit.Font = new System.Drawing.Font("Segoe UI", 9F);
             this.grpACUnit.Location = new System.Drawing.Point(500, 45);
             this.grpACUnit.Name = "grpACUnit";
-            this.grpACUnit.Size = new System.Drawing.Size(465, 230);
+            this.grpACUnit.Size = new System.Drawing.Size(465, 240);
             this.grpACUnit.TabIndex = 2;
             this.grpACUnit.TabStop = false;
             this.grpACUnit.Text = "2. Select AC Unit from Stock";
@@ -305,6 +373,28 @@ namespace test1
             this.lblSelectAC.TabIndex = 11;
             this.lblSelectAC.Text = "Available Units:";
             // 
+            // grpCalculation
+            // 
+            this.grpCalculation.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.grpCalculation.Controls.Add(this.lblCalculationBreakdown);
+            this.grpCalculation.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.grpCalculation.Location = new System.Drawing.Point(1000, 45);
+            this.grpCalculation.Name = "grpCalculation";
+            this.grpCalculation.Size = new System.Drawing.Size(660, 500);
+            this.grpCalculation.TabIndex = 5;
+            this.grpCalculation.TabStop = false;
+            this.grpCalculation.Text = "3. Full Payment Breakdown";
+            // 
+            // lblCalculationBreakdown
+            // 
+            this.lblCalculationBreakdown.Font = new System.Drawing.Font("Segoe UI", 10F);
+            this.lblCalculationBreakdown.ForeColor = System.Drawing.Color.FromArgb(51, 65, 85);
+            this.lblCalculationBreakdown.Location = new System.Drawing.Point(15, 28);
+            this.lblCalculationBreakdown.Name = "lblCalculationBreakdown";
+            this.lblCalculationBreakdown.Size = new System.Drawing.Size(630, 450);
+            this.lblCalculationBreakdown.TabIndex = 0;
+            this.lblCalculationBreakdown.Text = "Select a unit to see the full payment calculation.";
+            // 
             // grpPayment
             // 
             this.grpPayment.Controls.Add(this.lblTotalDueDisplay);
@@ -316,7 +406,7 @@ namespace test1
             this.grpPayment.Controls.Add(this.dtpContractDate);
             this.grpPayment.Controls.Add(this.lblSaleDate);
             this.grpPayment.Font = new System.Drawing.Font("Segoe UI", 9F);
-            this.grpPayment.Location = new System.Drawing.Point(17, 290);
+            this.grpPayment.Location = new System.Drawing.Point(17, 295);
             this.grpPayment.Name = "grpPayment";
             this.grpPayment.Size = new System.Drawing.Size(948, 120);
             this.grpPayment.TabIndex = 3;
@@ -397,17 +487,60 @@ namespace test1
             // 
             // grpInstallInfo
             // 
+            this.grpInstallInfo.Controls.Add(this.cmbWarranty);
+            this.grpInstallInfo.Controls.Add(this.lblWarranty);
+            this.grpInstallInfo.Controls.Add(this.btnSelectServiceFees);
+            this.grpInstallInfo.Controls.Add(this.lblServiceFee);
             this.grpInstallInfo.Controls.Add(this.cmbTechnician);
             this.grpInstallInfo.Controls.Add(this.lblTechnician);
             this.grpInstallInfo.Controls.Add(this.txtInstallationNotes);
             this.grpInstallInfo.Controls.Add(this.lblInstallNotes);
             this.grpInstallInfo.Font = new System.Drawing.Font("Segoe UI", 9F);
-            this.grpInstallInfo.Location = new System.Drawing.Point(17, 425);
+            this.grpInstallInfo.Location = new System.Drawing.Point(17, 428);
             this.grpInstallInfo.Name = "grpInstallInfo";
-            this.grpInstallInfo.Size = new System.Drawing.Size(948, 80);
+            this.grpInstallInfo.Size = new System.Drawing.Size(948, 118);
             this.grpInstallInfo.TabIndex = 4;
             this.grpInstallInfo.TabStop = false;
-            this.grpInstallInfo.Text = "4. Installation Assignment & Notes";
+            this.grpInstallInfo.Text = "4. Installation Assignment, Service Fees & Warranty";
+            // 
+            // cmbWarranty
+            // 
+            this.cmbWarranty.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cmbWarranty.FormattingEnabled = true;
+            this.cmbWarranty.Location = new System.Drawing.Point(565, 72);
+            this.cmbWarranty.Name = "cmbWarranty";
+            this.cmbWarranty.Size = new System.Drawing.Size(365, 23);
+            this.cmbWarranty.TabIndex = 5;
+            // 
+            // lblWarranty
+            // 
+            this.lblWarranty.AutoSize = true;
+            this.lblWarranty.Location = new System.Drawing.Point(490, 75);
+            this.lblWarranty.Name = "lblWarranty";
+            this.lblWarranty.Size = new System.Drawing.Size(58, 15);
+            this.lblWarranty.TabIndex = 4;
+            this.lblWarranty.Text = "Warranty:";
+            // 
+            // btnSelectServiceFees
+            // 
+            this.btnSelectServiceFees.BackColor = System.Drawing.Color.FromArgb(235, 242, 252);
+            this.btnSelectServiceFees.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnSelectServiceFees.Location = new System.Drawing.Point(130, 72);
+            this.btnSelectServiceFees.Name = "btnSelectServiceFees";
+            this.btnSelectServiceFees.Size = new System.Drawing.Size(330, 23);
+            this.btnSelectServiceFees.TabIndex = 3;
+            this.btnSelectServiceFees.Text = "Choose installation and add-on fees";
+            this.btnSelectServiceFees.UseVisualStyleBackColor = false;
+            this.btnSelectServiceFees.Click += new System.EventHandler(this.btnSelectServiceFees_Click);
+            // 
+            // lblServiceFee
+            // 
+            this.lblServiceFee.AutoSize = true;
+            this.lblServiceFee.Location = new System.Drawing.Point(15, 75);
+            this.lblServiceFee.Name = "lblServiceFee";
+            this.lblServiceFee.Size = new System.Drawing.Size(95, 15);
+            this.lblServiceFee.TabIndex = 2;
+            this.lblServiceFee.Text = "Install / Add Fees:";
             // 
             // cmbTechnician
             // 
@@ -447,7 +580,7 @@ namespace test1
             // 
             this.btnCompleteSale.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
             this.btnCompleteSale.Font = new System.Drawing.Font("Segoe UI Semibold", 9.75F, System.Drawing.FontStyle.Bold);
-            this.btnCompleteSale.Location = new System.Drawing.Point(595, 592);
+            this.btnCompleteSale.Location = new System.Drawing.Point(1291, 592);
             this.btnCompleteSale.Name = "btnCompleteSale";
             this.btnCompleteSale.Size = new System.Drawing.Size(255, 32);
             this.btnCompleteSale.TabIndex = 4;
@@ -459,7 +592,7 @@ namespace test1
             // 
             this.btnCancel.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
             this.btnCancel.Font = new System.Drawing.Font("Segoe UI", 9F);
-            this.btnCancel.Location = new System.Drawing.Point(865, 592);
+            this.btnCancel.Location = new System.Drawing.Point(1561, 592);
             this.btnCancel.Name = "btnCancel";
             this.btnCancel.Size = new System.Drawing.Size(100, 32);
             this.btnCancel.TabIndex = 5;
@@ -471,10 +604,11 @@ namespace test1
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(984, 635);
+            this.ClientSize = new System.Drawing.Size(1680, 635);
             this.Controls.Add(this.btnCancel);
             this.Controls.Add(this.btnCompleteSale);
             this.Controls.Add(this.grpInstallInfo);
+            this.Controls.Add(this.grpCalculation);
             this.Controls.Add(this.grpPayment);
             this.Controls.Add(this.grpACUnit);
             this.Controls.Add(this.grpCustomer);
@@ -486,6 +620,7 @@ namespace test1
             this.grpCustomer.PerformLayout();
             this.grpACUnit.ResumeLayout(false);
             this.grpACUnit.PerformLayout();
+            this.grpCalculation.ResumeLayout(false);
             this.grpPayment.ResumeLayout(false);
             this.grpPayment.PerformLayout();
             this.grpInstallInfo.ResumeLayout(false);
@@ -496,8 +631,10 @@ namespace test1
 
         #endregion
         private System.Windows.Forms.GroupBox grpCustomer;
-        private System.Windows.Forms.TextBox txtValidID;
+        private System.Windows.Forms.Button btnIdPhotos;
         private System.Windows.Forms.Label lblValidID;
+        private System.Windows.Forms.TextBox txtEmail;
+        private System.Windows.Forms.Label lblEmail;
         private System.Windows.Forms.TextBox txtAddress;
         private System.Windows.Forms.Label lblAddress;
         private System.Windows.Forms.TextBox txtContactNumber;
@@ -520,6 +657,8 @@ namespace test1
         private System.Windows.Forms.ComboBox cmbSelectACUnit;
         private System.Windows.Forms.Label lblSelectAC;
         private System.Windows.Forms.GroupBox grpPayment;
+        private System.Windows.Forms.GroupBox grpCalculation;
+        private System.Windows.Forms.Label lblCalculationBreakdown;
         private System.Windows.Forms.Label lblTotalDueDisplay;
         private System.Windows.Forms.Label lblTotalDueTag;
         private System.Windows.Forms.TextBox txtReceiptRef;
@@ -535,5 +674,12 @@ namespace test1
         private System.Windows.Forms.ComboBox cmbTechnician;
         private System.Windows.Forms.Button btnCompleteSale;
         private System.Windows.Forms.Button btnCancel;
+        private System.Windows.Forms.ComboBox cmbIdType;
+        private System.Windows.Forms.ComboBox cmbServiceArea;
+        private System.Windows.Forms.Label lblServiceArea;
+        private System.Windows.Forms.Button btnSelectServiceFees;
+        private System.Windows.Forms.Label lblServiceFee;
+        private System.Windows.Forms.ComboBox cmbWarranty;
+        private System.Windows.Forms.Label lblWarranty;
     }
 }

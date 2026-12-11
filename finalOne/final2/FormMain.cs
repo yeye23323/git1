@@ -9,7 +9,6 @@ namespace test1
 {
     public partial class FormMain : Form
     {
-        private const int LowStockThreshold = 5;
         private Form activeChildForm = null;
         private Font dueBoldFont = null;
         private Font lowStockBoldFont = null;
@@ -25,14 +24,19 @@ namespace test1
         private void InitializeDashboardInteractivity()
         {
             ConfigureInfoButton(btnInfoStock, Color.FromArgb(21, 128, 61), "View all available ACs in stock");
-            ConfigureInfoButton(btnInfoLowStock, Color.FromArgb(180, 83, 9), $"View all almost out of stock ACs (Stock ≤ {LowStockThreshold})");
+            ConfigureInfoButton(btnInfoLowStock, Color.FromArgb(180, 83, 9), "View all ACs at or below their product low-stock alert threshold");
             ConfigureInfoButton(btnInfoContracts, Color.FromArgb(28, 61, 115), "View all active installment contracts");
             ConfigureInfoButton(btnInfoOverdue, Color.FromArgb(185, 28, 28), "View all overdue collections");
 
-            AttachCardClick(grpMetricStock, lblCountStock, btnInfoStock, (s, e) => ShowAvailableACsPopup());
-            AttachCardClick(grpMetricLowStock, lblCountLowStock, btnInfoLowStock, (s, e) => ShowLowStockACsPopup());
-            AttachCardClick(grpMetricContracts, lblCountContracts, btnInfoContracts, (s, e) => ShowActiveContractsPopup());
-            AttachCardClick(grpMetricOverdue, lblCountOverdue, btnInfoOverdue, (s, e) => ShowOverdueCollectionsPopup());
+            UiStyleHelper.ApplyCardBorder(grpMetricStock);
+            UiStyleHelper.ApplyCardBorder(grpMetricLowStock);
+            UiStyleHelper.ApplyCardBorder(grpMetricContracts);
+            UiStyleHelper.ApplyCardBorder(grpMetricOverdue);
+
+            AttachCardClick(grpMetricStock, lblTitleStock, lblCountStock, btnInfoStock, (s, e) => ShowAvailableACsPopup());
+            AttachCardClick(grpMetricLowStock, lblTitleLowStock, lblCountLowStock, btnInfoLowStock, (s, e) => ShowLowStockACsPopup());
+            AttachCardClick(grpMetricContracts, lblTitleContracts, lblCountContracts, btnInfoContracts, (s, e) => ShowActiveContractsPopup());
+            AttachCardClick(grpMetricOverdue, lblTitleOverdue, lblCountOverdue, btnInfoOverdue, (s, e) => ShowOverdueCollectionsPopup());
         }
 
         private void ConfigureInfoButton(Button btn, Color accentColor, string tipText)
@@ -74,17 +78,22 @@ namespace test1
             }
         }
 
-        private void AttachCardClick(GroupBox group, Label countLabel, Button infoBtn, EventHandler handler)
+        private void AttachCardClick(Control group, Label titleLabel, Label countLabel, Button infoBtn, EventHandler handler)
         {
             group.Cursor = Cursors.Hand;
+            titleLabel.Cursor = Cursors.Hand;
             countLabel.Cursor = Cursors.Hand;
             group.Click += handler;
+            titleLabel.Click += handler;
             countLabel.Click += handler;
             infoBtn.Click += handler;
         }
 
         private void FormMain_Load(object sender, EventArgs e)
         {
+            UiStyleHelper.StyleAllDataGridViews(this);
+            RefreshCompanyBranding();
+
             // Bind Dashboard Upcoming Dues columns
             colCustomer.DataPropertyName = "CustomerName";
             colUnit.DataPropertyName = "UnitPurchased";
@@ -95,7 +104,8 @@ namespace test1
             colDueDate.DefaultCellStyle.Format = "MMM dd, yyyy";
             colAmountDue.DefaultCellStyle.Format = "₱#,##0.00";
 
-            // Bind Almost Out of Stock columns
+            // Bind stock alert columns
+            colLowStatus.DataPropertyName = "StockStatus";
             colLowItemID.DataPropertyName = "ItemID";
             colLowBrand.DataPropertyName = "Brand";
             colLowModel.DataPropertyName = "Model";
@@ -103,6 +113,8 @@ namespace test1
             colLowHP.DataPropertyName = "Horsepower";
             colLowInverter.DataPropertyName = "InverterStatus";
             colLowStockQty.DataPropertyName = "StockQty";
+            colLowThreshold.DataPropertyName = "LowStockThreshold";
+            colLowThreshold.Visible = false;
 
             // Display user info from session
             lblUserInfo.Text = $"👤 {UserSession.FullName} ({UserSession.Role})";
@@ -114,6 +126,8 @@ namespace test1
                 btnSubUsers.Text += " 🔒";
                 btnSubMasterData.Enabled = false;
                 btnSubMasterData.Text += " 🔒";
+                btnSubSystemSettings.Enabled = false;
+                btnSubSystemSettings.Text += " 🔒";
             }
             cmbFilter.Items.AddRange(new object[]
 {
@@ -175,6 +189,7 @@ namespace test1
         {
             try
             {
+                DatabaseHelper.RefreshDelinquencyStatus();
                 using (SqlConnection conn = DatabaseHelper.GetConnection())
                 {
                     conn.Open();
@@ -185,15 +200,14 @@ namespace test1
                         lblCountStock.Text = cmd.ExecuteScalar()?.ToString() ?? "0";
                     }
 
-                    // Almost Out of Stock ACs
-                    using (SqlCommand cmd = new SqlCommand("SELECT COUNT(*) FROM Inventory WHERE StockQty <= @Threshold", conn))
+                    // Stock alerts include low-stock and out-of-stock products.
+                    using (SqlCommand cmd = new SqlCommand("SELECT COUNT(*) FROM Inventory WHERE StockQty <= ISNULL(LowStockThreshold, 5)", conn))
                     {
-                        cmd.Parameters.AddWithValue("@Threshold", LowStockThreshold);
                         lblCountLowStock.Text = cmd.ExecuteScalar()?.ToString() ?? "0";
                     }
 
-                    // Active Installment Contracts
-                    using (SqlCommand cmd = new SqlCommand("SELECT COUNT(*) FROM SalesContracts WHERE ContractStatus = 'Active'", conn))
+                    // Active Installment Contracts, including delinquent accounts
+                    using (SqlCommand cmd = new SqlCommand("SELECT COUNT(*) FROM SalesContracts WHERE ContractStatus IN ('Active', 'Active - Delinquent')", conn))
                     {
                         lblCountContracts.Text = cmd.ExecuteScalar()?.ToString() ?? "0";
                     }
@@ -202,9 +216,10 @@ namespace test1
                     using (SqlCommand cmd = new SqlCommand(@"SELECT COUNT(*)
                                                              FROM InstallmentSchedule s
                                                              INNER JOIN SalesContracts sc ON s.ContractID = sc.ContractID
-                                                             WHERE sc.ContractStatus = 'Active'
+                                                             WHERE sc.ContractStatus IN ('Active', 'Active - Delinquent')
                                                                AND s.DueDate < CAST(GETDATE() AS DATE)
-                                                               AND s.Status <> 'PAID'", conn))
+                                                               AND s.AmountDue + s.PenaltyAmount > s.AmountPaid
+                                                               AND s.Status NOT IN ('PAID', 'CANCELLED', 'WRITTEN OFF', 'RESTRUCTURED')", conn))
                     {
                         lblCountOverdue.Text = cmd.ExecuteScalar()?.ToString() ?? "0";
                     }
@@ -213,9 +228,9 @@ namespace test1
                 LoadUpcomingCollections();
                 LoadLowStockACs();
             }
-            catch
+            catch (Exception ex)
             {
-                // Fallback gracefully if database is busy
+                MessageBox.Show("Could not refresh dashboard and delinquency data: " + ex.Message, "Dashboard Refresh Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
@@ -226,20 +241,21 @@ namespace test1
                 using (SqlConnection conn = DatabaseHelper.GetConnection())
                 {
                     conn.Open();
-                    string query = @"SELECT ItemID,
+                    string query = @"SELECT CASE WHEN StockQty <= 0 THEN 'Out of Stock' ELSE 'Low Stock' END AS StockStatus,
+                                            ItemID,
                                             Brand,
                                             Model,
                                             UnitType,
                                             Horsepower,
                                             InverterStatus,
-                                            StockQty
+                                            StockQty,
+                                            ISNULL(LowStockThreshold, 5) AS LowStockThreshold
                                      FROM Inventory
-                                     WHERE StockQty <= @Threshold
+                                     WHERE StockQty <= ISNULL(LowStockThreshold, 5)
                                      ORDER BY StockQty ASC, Brand ASC, Model ASC";
 
                     using (SqlCommand cmd = new SqlCommand(query, conn))
                     {
-                        cmd.Parameters.AddWithValue("@Threshold", LowStockThreshold);
                         SqlDataAdapter da = new SqlDataAdapter(cmd);
                         DataTable dt = new DataTable();
                         da.Fill(dt);
@@ -257,21 +273,35 @@ namespace test1
         {
             ShowMetricDetailsWindow(
                 "Available ACs in Stock",
-                "All airconditioning units currently in stock (Stock Qty > 0)",
-                @"SELECT ItemID AS [ID],
-                         Brand,
-                         Model,
-                         UnitType AS [Type],
-                         Horsepower AS [HP],
-                         InverterStatus AS [Inverter],
-                         SerialNumber AS [Serial #],
-                         CashPrice AS [Cash Price],
-                         InstallmentPrice AS [Installment Price],
-                         StockQty AS [Stock Qty]
-                  FROM Inventory
-                  WHERE StockQty > 0
-                  ORDER BY Brand ASC, Model ASC, Horsepower ASC",
-                new[] { "Cash Price", "Installment Price" },
+                "In-stock units with an administrator-approved Selling Price.",
+                @"SELECT inv.ItemID AS [ID],
+                         inv.Brand,
+                         COALESCE(inv.Model, '') + CASE
+                             WHEN inv.ConditionStatus = 'Repossessed / Second-Hand' THEN ' [SECOND-HAND]'
+                             WHEN inv.ConditionStatus = 'Repossessed / Refurbished' THEN ' [REPOSSESSED / REFURBISHED]'
+                             ELSE ''
+                         END AS [Model],
+                         inv.UnitType AS [Type],
+                         inv.Horsepower AS [HP],
+                         inv.InverterStatus AS [Inverter],
+                         inv.SerialNumber AS [Serial #],
+                         inv.CashPrice AS [Selling Price],
+                         inv.StockQty AS [Physical Stock],
+                         reservations.ReservedQty AS [Reserved],
+                         inv.StockQty - reservations.ReservedQty AS [Available]
+                  FROM Inventory inv
+                  CROSS APPLY
+                  (
+                      SELECT COUNT(*) AS ReservedQty
+                      FROM SalesContracts sc
+                      WHERE sc.ItemID = inv.ItemID
+                        AND sc.InstallationStatus = 'Pending Installation'
+                  ) reservations
+                  WHERE inv.StockQty > reservations.ReservedQty
+                    AND inv.IsSellingPriceApproved = 1
+                    AND inv.ConditionStatus IN ('New', 'Used - Inspected', 'Refurbished', 'Repossessed / Second-Hand', 'Repossessed / Refurbished')
+                  ORDER BY inv.Brand ASC, inv.Model ASC, inv.Horsepower ASC",
+                new[] { "Selling Price" },
                 null,
                 "AvailableACs");
         }
@@ -279,23 +309,24 @@ namespace test1
         private void ShowLowStockACsPopup()
         {
             ShowMetricDetailsWindow(
-                $"Almost Out of Stock ACs (Stock ≤ {LowStockThreshold})",
-                $"AC models with {LowStockThreshold} or fewer units remaining in stock",
-                @"SELECT ItemID AS [ID],
+                "Stock Alerts",
+                "Includes Low Stock items and Out of Stock items (zero quantity) at or below their reorder threshold.",
+                @"SELECT CASE WHEN StockQty <= 0 THEN 'Out of Stock' ELSE 'Low Stock' END AS [Stock Status],
+                         ItemID AS [ID],
                          Brand,
                          Model,
                          UnitType AS [Type],
                          Horsepower AS [HP],
                          InverterStatus AS [Inverter],
                          SerialNumber AS [Serial #],
-                         StockQty AS [Stock Left]
+                         StockQty AS [Stock Left],
+                         ISNULL(LowStockThreshold, 5) AS [Alert Threshold]
                   FROM Inventory
-                  WHERE StockQty <= @Threshold
+                  WHERE StockQty <= ISNULL(LowStockThreshold, 5)
                   ORDER BY StockQty ASC, Brand ASC, Model ASC",
                 null,
                 null,
-                "AlmostOutOfStockACs",
-                LowStockThreshold);
+                "StockAlerts");
         }
 
         private void ShowActiveContractsPopup()
@@ -315,7 +346,7 @@ namespace test1
                   FROM SalesContracts sc
                   INNER JOIN Customers c ON sc.CustomerID = c.CustomerID
                   INNER JOIN Inventory inv ON sc.ItemID = inv.ItemID
-                  WHERE sc.ContractStatus = 'Active'
+                  WHERE sc.ContractStatus IN ('Active', 'Active - Delinquent')
                   ORDER BY sc.ContractID DESC",
                 new[] { "Total Amount", "Remaining Balance", "Monthly Due" },
                 new[] { "Contract Date" },
@@ -333,14 +364,15 @@ namespace test1
                          inv.Brand + ' ' + inv.Model AS [AC Unit],
                          s.MonthNumber AS [Month #],
                          s.DueDate AS [Due Date],
-                         (s.AmountDue - s.AmountPaid) AS [Balance Due],
+                         (s.AmountDue + s.PenaltyAmount - s.AmountPaid) AS [Balance Due],
                          DATEDIFF(DAY, s.DueDate, CAST(GETDATE() AS DATE)) AS [Days Overdue]
                   FROM InstallmentSchedule s
                   INNER JOIN SalesContracts sc ON s.ContractID = sc.ContractID
                   INNER JOIN Customers c ON sc.CustomerID = c.CustomerID
                   INNER JOIN Inventory inv ON sc.ItemID = inv.ItemID
-                  WHERE sc.ContractStatus = 'Active'
-                    AND s.Status <> 'PAID'
+                  WHERE sc.ContractStatus IN ('Active', 'Active - Delinquent')
+                    AND s.Status NOT IN ('PAID', 'CANCELLED', 'WRITTEN OFF', 'RESTRUCTURED')
+                    AND s.AmountDue + s.PenaltyAmount > s.AmountPaid
                     AND s.DueDate < CAST(GETDATE() AS DATE)
                   ORDER BY s.DueDate ASC",
                 new[] { "Balance Due" },
@@ -429,6 +461,7 @@ namespace test1
                     BackgroundColor = Color.White,
                     BorderStyle = BorderStyle.None
                 };
+                UiStyleHelper.StyleDataGridView(grid);
 
                 Panel pnlBottom = new Panel
                 {
@@ -501,6 +534,11 @@ namespace test1
 
             childForm.TopLevel = false;
             childForm.FormBorderStyle = FormBorderStyle.None;
+            Size logicalSize = childForm.ClientSize;
+            childForm.AutoScroll = true;
+            childForm.AutoScrollMinSize = new Size(
+                Math.Max(logicalSize.Width, childForm.MinimumSize.Width),
+                Math.Max(logicalSize.Height, childForm.MinimumSize.Height));
             childForm.Dock = DockStyle.Fill;
 
             pnlContent.Controls.Add(childForm);
@@ -538,155 +576,111 @@ namespace test1
             ToggleSubmenu(pnlSubAdmin);
         }
 
+        private void RefreshCompanyBranding()
+        {
+            CompanyInfo info = DatabaseHelper.GetCompanyInfo();
+            if (!string.IsNullOrWhiteSpace(info.CompanyName))
+            {
+                string shortName = info.CompanyName.Split(' ')[0];
+                lblBrandTitle.Text = shortName.ToUpperInvariant();
+                this.Text = $"{info.CompanyName} - Enterprise Installment & Inventory ERP System";
+            }
+            if (!string.IsNullOrWhiteSpace(info.CompanyTagline))
+            {
+                lblBrandSub.Text = info.CompanyTagline;
+            }
+        }
+
+        private void HighlightSidebarButton(Button activeButton)
+        {
+            Button[] allSubButtons =
+            {
+                btnSubNewSale, btnSubFullSale, btnSubPayments, btnSubTransactionLog,
+                btnSubInstallations, btnSubCustomers, btnSubContractResolutions, btnSubStocks, btnSubPOs,
+                btnSubMasterData, btnSubUsers, btnSubSystemSettings
+            };
+            Color inactiveColor = Color.FromArgb(51, 51, 76);
+            Color activeColor = Color.FromArgb(0, 122, 204);
+            foreach (Button b in allSubButtons)
+            {
+                if (b != null)
+                    b.BackColor = b == activeButton ? activeColor : inactiveColor;
+            }
+        }
+
         // Submenu Action Clicks
         private void btnSubNewSale_Click(object sender, EventArgs e)
         {
             LoadFormIntoPanel(new FormNewSale(), "New Installment Sale and Contract Generator");
-            btnSubNewSale.BackColor = Color.FromArgb(0, 122, 204); // Highlight the button
-            btnSubFullSale.BackColor = Color.FromArgb(51, 51, 76); // Reset other buttons
-            btnSubPayments.BackColor = Color.FromArgb(51, 51, 76); // Reset other buttons
-            btnSubTransactionLog.BackColor = Color.FromArgb(51, 51, 76); // Reset other buttons
-            btnSubInstallations.BackColor = Color.FromArgb(51, 51, 76); // Reset other buttons
-            btnSubCustomers.BackColor = Color.FromArgb(51, 51, 76); // Reset other buttons
-            btnSubStocks.BackColor = Color.FromArgb(51, 51, 76); // Reset other buttons
-            btnSubPOs.BackColor = Color.FromArgb(51, 51, 76); // Reset other buttons
-            btnSubMasterData.BackColor = Color.FromArgb(51, 51, 76); // Reset other buttons
-            btnSubUsers.BackColor = Color.FromArgb(51, 51, 76); // Reset other buttons
+            HighlightSidebarButton(btnSubNewSale);
         }
 
         private void btnSubFullSale_Click(object sender, EventArgs e)
         {
             LoadFormIntoPanel(new FormFullSale(), "Full Payment / Cash Sale and Installation");
-            btnSubFullSale.BackColor = Color.FromArgb(0, 122, 204); // Highlight the button
-            btnSubNewSale.BackColor = Color.FromArgb(51, 51, 76); // Reset other buttons
-            btnSubPayments.BackColor = Color.FromArgb(51, 51, 76); // Reset other buttons
-            btnSubTransactionLog.BackColor = Color.FromArgb(51, 51, 76); // Reset other buttons
-            btnSubInstallations.BackColor = Color.FromArgb(51, 51, 76); // Reset other buttons
-            btnSubCustomers.BackColor = Color.FromArgb(51, 51, 76); // Reset other buttons
-            btnSubStocks.BackColor = Color.FromArgb(51, 51, 76); // Reset other buttons
-            btnSubPOs.BackColor = Color.FromArgb(51, 51, 76); // Reset other buttons
-            btnSubMasterData.BackColor = Color.FromArgb(51, 51, 76); // Reset other buttons
-            btnSubUsers.BackColor = Color.FromArgb(51, 51, 76); // Reset other buttons
+            HighlightSidebarButton(btnSubFullSale);
         }
 
         private void btnSubPayments_Click(object sender, EventArgs e)
         {
             LoadFormIntoPanel(new FormPaymentTracker(), "Payment Collections and Installment Ledger");
-            btnSubPayments.BackColor = Color.FromArgb(0, 122, 204); // Highlight the button
-            btnSubNewSale.BackColor = Color.FromArgb(51, 51, 76); // Reset other buttons
-            btnSubFullSale.BackColor = Color.FromArgb(51, 51, 76); // Reset other buttons
-            btnSubTransactionLog.BackColor = Color.FromArgb(51, 51, 76); // Reset other buttons
-            btnSubInstallations.BackColor = Color.FromArgb(51, 51, 76); // Reset other buttons
-            btnSubCustomers.BackColor = Color.FromArgb(51, 51, 76); // Reset other buttons
-            btnSubStocks.BackColor = Color.FromArgb(51, 51, 76); // Reset other buttons
-            btnSubPOs.BackColor = Color.FromArgb(51, 51, 76); // Reset other buttons
-            btnSubMasterData.BackColor = Color.FromArgb(51, 51, 76); // Reset other buttons
-            btnSubUsers.BackColor = Color.FromArgb(51, 51, 76); // Reset other buttons
+            HighlightSidebarButton(btnSubPayments);
         }
 
         private void btnSubTransactionLog_Click(object sender, EventArgs e)
         {
             LoadFormIntoPanel(new FormPaymentLog(), "Payment Transaction Log and History");
-            btnSubTransactionLog.BackColor = Color.FromArgb(0, 122, 204); // Highlight the button
-            btnSubNewSale.BackColor = Color.FromArgb(51, 51, 76); // Reset other buttons
-            btnSubFullSale.BackColor = Color.FromArgb(51, 51, 76); // Reset other buttons
-            btnSubPayments.BackColor = Color.FromArgb(51, 51, 76); // Reset other buttons
-            btnSubInstallations.BackColor = Color.FromArgb(51, 51, 76); // Reset other buttons
-            btnSubCustomers.BackColor = Color.FromArgb(51, 51, 76); // Reset other buttons
-            btnSubStocks.BackColor = Color.FromArgb(51, 51, 76); // Reset other buttons
-            btnSubPOs.BackColor = Color.FromArgb(51, 51, 76); // Reset other buttons
-            btnSubMasterData.BackColor = Color.FromArgb(51, 51, 76); // Reset other buttons
-            btnSubUsers.BackColor = Color.FromArgb(51, 51, 76); // Reset other buttons
+            HighlightSidebarButton(btnSubTransactionLog);
         }
 
         private void btnSubInstallations_Click(object sender, EventArgs e)
         {
             LoadFormIntoPanel(new FormInstallations(), "Job Orders, Deliveries and Physical Stock Deduction");
-            btnSubInstallations.BackColor = Color.FromArgb(0, 122, 204); // Highlight the button
-            btnSubNewSale.BackColor = Color.FromArgb(51, 51, 76); // Reset other buttons
-            btnSubFullSale.BackColor = Color.FromArgb(51, 51, 76); // Reset other buttons
-            btnSubPayments.BackColor = Color.FromArgb(51, 51, 76); // Reset other buttons
-            btnSubTransactionLog.BackColor = Color.FromArgb(51, 51, 76); // Reset other buttons
-            btnSubCustomers.BackColor = Color.FromArgb(51, 51, 76); // Reset other buttons
-            btnSubStocks.BackColor = Color.FromArgb(51, 51, 76); // Reset other buttons
-            btnSubPOs.BackColor = Color.FromArgb(51, 51, 76); // Reset other buttons
-            btnSubMasterData.BackColor = Color.FromArgb(51, 51, 76); // Reset other buttons
-            btnSubUsers.BackColor = Color.FromArgb(51, 51, 76); // Reset other buttons
+            HighlightSidebarButton(btnSubInstallations);
         }
 
         private void btnSubCustomers_Click(object sender, EventArgs e)
         {
             LoadFormIntoPanel(new FormCustomers(), "Customer Directory and Credit Records");
-            btnSubCustomers.BackColor = Color.FromArgb(0, 122, 204); // Highlight the button
-            btnSubNewSale.BackColor = Color.FromArgb(51, 51, 76); // Reset other buttons
-            btnSubFullSale.BackColor = Color.FromArgb(51, 51, 76); // Reset other buttons
-            btnSubPayments.BackColor = Color.FromArgb(51, 51, 76); // Reset other buttons
-            btnSubTransactionLog.BackColor = Color.FromArgb(51, 51, 76); // Reset other buttons
-            btnSubInstallations.BackColor = Color.FromArgb(51, 51, 76); // Reset other buttons
-            btnSubStocks.BackColor = Color.FromArgb(51, 51, 76); // Reset other buttons
-            btnSubPOs.BackColor = Color.FromArgb(51, 51, 76); // Reset other buttons
-            btnSubMasterData.BackColor = Color.FromArgb(51, 51, 76); // Reset other buttons
-            btnSubUsers.BackColor = Color.FromArgb(51, 51, 76); // Reset other buttons
+            HighlightSidebarButton(btnSubCustomers);
+        }
+
+        private void btnSubContractResolutions_Click(object sender, EventArgs e)
+        {
+            LoadFormIntoPanel(new FormDelinquencyManagement(), "Delinquency Management and Account Recovery");
+            HighlightSidebarButton(btnSubContractResolutions);
         }
 
         private void btnSubStocks_Click(object sender, EventArgs e)
         {
             LoadFormIntoPanel(new FormInventory(), "AC Inventory and Stock Availability");
-            btnSubStocks.BackColor = Color.FromArgb(0, 122, 204); // Highlight the button
-            btnSubNewSale.BackColor = Color.FromArgb(51, 51, 76); // Reset other buttons
-            btnSubFullSale.BackColor = Color.FromArgb(51, 51, 76); // Reset other buttons
-            btnSubPayments.BackColor = Color.FromArgb(51, 51, 76); // Reset other buttons
-            btnSubTransactionLog.BackColor = Color.FromArgb(51, 51, 76); // Reset other buttons
-            btnSubInstallations.BackColor = Color.FromArgb(51, 51, 76); // Reset other buttons
-            btnSubCustomers.BackColor = Color.FromArgb(51, 51, 76); // Reset other buttons
-            btnSubPOs.BackColor = Color.FromArgb(51, 51, 76); // Reset other buttons
-            btnSubMasterData.BackColor = Color.FromArgb(51, 51, 76); // Reset other buttons
-            btnSubUsers.BackColor = Color.FromArgb(51, 51, 76); // Reset other buttons
+            HighlightSidebarButton(btnSubStocks);
         }
 
         private void btnSubPOs_Click(object sender, EventArgs e)
         {
             LoadFormIntoPanel(new FormPurchaseOrders(), "Procurement and Purchase Orders");
-            btnSubPOs.BackColor = Color.FromArgb(0, 122, 204); // Highlight the button
-            btnSubNewSale.BackColor = Color.FromArgb(51, 51, 76); // Reset other buttons
-            btnSubFullSale.BackColor = Color.FromArgb(51, 51, 76); // Reset other buttons
-            btnSubPayments.BackColor = Color.FromArgb(51, 51, 76); // Reset other buttons
-            btnSubTransactionLog.BackColor = Color.FromArgb(51, 51, 76); // Reset other buttons
-            btnSubInstallations.BackColor = Color.FromArgb(51, 51, 76); // Reset other buttons
-            btnSubCustomers.BackColor = Color.FromArgb(51, 51, 76); // Reset other buttons
-            btnSubStocks.BackColor = Color.FromArgb(51, 51, 76); // Reset other buttons
-            btnSubMasterData.BackColor = Color.FromArgb(51, 51, 76); // Reset other buttons
-            btnSubUsers.BackColor = Color.FromArgb(51, 51, 76); // Reset other buttons
+            HighlightSidebarButton(btnSubPOs);
         }
 
         private void btnSubMasterData_Click(object sender, EventArgs e)
         {
             LoadFormIntoPanel(new FormMasterData(), "Master Data Maintenance");
-            btnSubMasterData.BackColor = Color.FromArgb(0, 122, 204); // Highlight the button
-            btnSubNewSale.BackColor = Color.FromArgb(51, 51, 76); // Reset other buttons
-            btnSubFullSale.BackColor = Color.FromArgb(51, 51, 76); // Reset other buttons
-            btnSubPayments.BackColor = Color.FromArgb(51, 51, 76); // Reset other buttons
-            btnSubTransactionLog.BackColor = Color.FromArgb(51, 51, 76); // Reset other buttons
-            btnSubInstallations.BackColor = Color.FromArgb(51, 51, 76); // Reset other buttons
-            btnSubCustomers.BackColor = Color.FromArgb(51, 51, 76); // Reset other buttons
-            btnSubStocks.BackColor = Color.FromArgb(51, 51, 76); // Reset other buttons
-            btnSubPOs.BackColor = Color.FromArgb(51, 51, 76); // Reset other buttons
-            btnSubUsers.BackColor = Color.FromArgb(51, 51, 76); // Reset other buttons
+            HighlightSidebarButton(btnSubMasterData);
         }
 
         private void btnSubUsers_Click(object sender, EventArgs e)
         {
             LoadFormIntoPanel(new FormUsers(), "User Account and Role Access Management");
-            btnSubUsers.BackColor = Color.FromArgb(0, 122, 204); // Highlight the button
-            btnSubNewSale.BackColor = Color.FromArgb(51, 51, 76); // Reset other buttons
-            btnSubFullSale.BackColor = Color.FromArgb(51, 51, 76); // Reset other buttons
-            btnSubPayments.BackColor = Color.FromArgb(51, 51, 76); // Reset other buttons
-            btnSubTransactionLog.BackColor = Color.FromArgb(51, 51, 76); // Reset other buttons
-            btnSubInstallations.BackColor = Color.FromArgb(51, 51, 76); // Reset other buttons
-            btnSubCustomers.BackColor = Color.FromArgb(51, 51, 76); // Reset other buttons
-            btnSubStocks.BackColor = Color.FromArgb(51, 51, 76); // Reset other buttons
-            btnSubPOs.BackColor = Color.FromArgb(51, 51, 76); // Reset other buttons
-            btnSubMasterData.BackColor = Color.FromArgb(51, 51, 76); // Reset other buttons
+            HighlightSidebarButton(btnSubUsers);
+        }
+
+        private void btnSubSystemSettings_Click(object sender, EventArgs e)
+        {
+            var settingsForm = new FormSystemSettings();
+            settingsForm.SettingsSaved += (s, ev) => RefreshCompanyBranding();
+            LoadFormIntoPanel(settingsForm, "System, Installment & Company Settings");
+            HighlightSidebarButton(btnSubSystemSettings);
         }
 
         private void btnSignOut_Click(object sender, EventArgs e)
@@ -716,17 +710,19 @@ namespace test1
                     string filter = cmbFilter.SelectedItem?.ToString() ?? "Due Date (Earliest First)";
 
                     string query = @"
-                SELECT  cust.FullName AS CustomerName,
+                SELECT  cust.CustomerID,
+                        cust.FullName AS CustomerName,
                         inv.Brand + ' ' + inv.Model AS UnitPurchased,
                         s.DueDate,
-                        s.AmountDue - s.AmountPaid AS AmountDue,
+                        s.AmountDue + s.PenaltyAmount - s.AmountPaid AS AmountDue,
                         cust.ContactNumber
                 FROM    InstallmentSchedule s
                 INNER JOIN SalesContracts sc ON s.ContractID = sc.ContractID
                 INNER JOIN Customers cust ON sc.CustomerID = cust.CustomerID
                 INNER JOIN Inventory inv ON sc.ItemID = inv.ItemID
-                WHERE   sc.ContractStatus = 'Active'
-                        AND s.Status <> 'PAID'";
+                WHERE   sc.ContractStatus IN ('Active', 'Active - Delinquent')
+                        AND s.Status NOT IN ('PAID', 'CANCELLED', 'WRITTEN OFF', 'RESTRUCTURED')
+                        AND s.AmountDue + s.PenaltyAmount > s.AmountPaid";
 
                     if (!string.IsNullOrWhiteSpace(search))
                     {
@@ -764,6 +760,8 @@ namespace test1
                         da.Fill(dt);
                         dgvUpcomingDues.DataSource = dt;
 
+                        if (dgvUpcomingDues.Columns["CustomerID"] != null)
+                            dgvUpcomingDues.Columns["CustomerID"].Visible = false;
                         if (dgvUpcomingDues.Columns["AmountDue"] != null)
                             dgvUpcomingDues.Columns["AmountDue"].DefaultCellStyle.Format = "₱#,##0.00";
                         if (dgvUpcomingDues.Columns["DueDate"] != null)
@@ -832,32 +830,21 @@ namespace test1
             ExcelExportHelper.ExportDataGridView(
                 this,
                 dgvLowStock,
-                "AlmostOutOfStockACs",
-                "Almost Out of Stock ACs");
-        }
-
-        private static bool IsUpcomingDueRowOverdue(DataGridViewRow row)
-        {
-            if (row == null || row.IsNewRow) return false;
-
-            DataGridView grid = row.DataGridView;
-            DataGridViewCell dueCell = null;
-            if (grid != null && grid.Columns.Contains("colDueDate"))
-                dueCell = row.Cells["colDueDate"];
-            else if (grid != null && grid.Columns.Contains("DueDate"))
-                dueCell = row.Cells["DueDate"];
-
-            object val = dueCell?.Value;
-            return val != null && val != DBNull.Value &&
-                   DateTime.TryParse(val.ToString(), out DateTime due) &&
-                   due.Date <= DateTime.Today;
+                "StockAlerts",
+                "Stock Alerts - Low Stock and Out of Stock Items");
         }
 
         private void dgvUpcomingDues_CellFormatting(object sender, DataGridViewCellFormattingEventArgs e)
         {
             if (e.RowIndex < 0 || e.ColumnIndex < 0) return;
 
-            if (IsUpcomingDueRowOverdue(dgvUpcomingDues.Rows[e.RowIndex]))
+            DataGridViewColumn col = dgvUpcomingDues.Columns[e.ColumnIndex];
+            if (col.Name != "colDueDate" && col.DataPropertyName != "DueDate") return;
+
+            object val = e.Value ?? dgvUpcomingDues.Rows[e.RowIndex].Cells[e.ColumnIndex].Value;
+            if (val == null || val == DBNull.Value) return;
+
+            if (DateTime.TryParse(val.ToString(), out DateTime due) && due.Date <= DateTime.Today)
             {
                 if (dueBoldFont == null)
                     dueBoldFont = new Font(dgvUpcomingDues.Font, FontStyle.Bold);
@@ -877,15 +864,24 @@ namespace test1
                 dgvUpcomingDues,
                 "UpcomingCollections",
                 "Upcoming Collections",
-                (col, cell) => IsUpcomingDueRowOverdue(cell.OwningRow));
+                (col, cell) =>
+                {
+                    bool isDueCol = col.Name == "colDueDate" || col.DataPropertyName == "DueDate";
+                    return isDueCol && cell.Value != null && cell.Value != DBNull.Value &&
+                           DateTime.TryParse(cell.Value.ToString(), out DateTime due) && due.Date <= DateTime.Today;
+                });
+        }
+
+        private void btnViewCustomerId_Click(object sender, EventArgs e)
+        {
+            int custId = 0;
+            if (dgvUpcomingDues.CurrentRow != null && dgvUpcomingDues.Columns.Contains("CustomerID") && dgvUpcomingDues.CurrentRow.Cells["CustomerID"].Value != null)
+                int.TryParse(dgvUpcomingDues.CurrentRow.Cells["CustomerID"].Value.ToString(), out custId);
+
+            CustomerIdPhotoHelper.ShowCustomerIdByCustomerId(this, custId);
         }
 
         private void grpMetricOverdue_Enter(object sender, EventArgs e)
-        {
-
-        }
-
-        private void btnInfoStock_Click(object sender, EventArgs e)
         {
 
         }

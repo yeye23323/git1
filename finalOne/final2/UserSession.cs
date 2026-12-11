@@ -5,18 +5,17 @@ namespace test1
         public static int UserID { get; set; } = 0;
         public static string Username { get; set; } = "Guest";
         public static string FullName { get; set; } = "Guest User";
-        public static string Role { get; set; } = "Staff/Cashier"; // 'Admin', 'Staff/Cashier', 'Technician'
+        public static string Role { get; set; } = "Staff"; // 'Admin', 'Staff'
 
         public static bool IsAdmin => Role == "Admin";
-        public static bool IsStaff => Role == "Staff/Cashier" || Role == "Admin";
-        public static bool IsTechnician => Role == "Technician" || Role == "Admin";
+        public static bool IsStaff => Role == "Staff" || Role == "Staff/Cashier" || Role == "Admin";
 
         public static void Clear()
         {
             UserID = 0;
             Username = "Guest";
             FullName = "Guest User";
-            Role = "Staff/Cashier";
+            Role = "Staff";
         }
     }
 }

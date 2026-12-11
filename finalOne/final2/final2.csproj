@@ -47,8 +47,15 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="CustomerIdPhotoHelper.cs" />
     <Compile Include="DatabaseHelper.cs" />
     <Compile Include="ExcelExportHelper.cs" />
+    <Compile Include="FormDelinquencyManagement.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="FormDelinquencyManagement.Designer.cs">
+      <DependentUpon>FormDelinquencyManagement.cs</DependentUpon>
+    </Compile>
     <Compile Include="PdfReceiptHelper.cs" />
     <Compile Include="FormCustomers.cs">
       <SubType>Form</SubType>
@@ -116,6 +123,12 @@
     <Compile Include="FormPurchaseOrders.Designer.cs">
       <DependentUpon>FormPurchaseOrders.cs</DependentUpon>
     </Compile>
+    <Compile Include="FormSystemSettings.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="FormSystemSettings.Designer.cs">
+      <DependentUpon>FormSystemSettings.cs</DependentUpon>
+    </Compile>
     <Compile Include="FormUsers.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -124,9 +137,13 @@
     </Compile>
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="UiStyleHelper.cs" />
     <Compile Include="UserSession.cs" />
     <EmbeddedResource Include="FormCustomers.resx">
       <DependentUpon>FormCustomers.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="FormDelinquencyManagement.resx">
+      <DependentUpon>FormDelinquencyManagement.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="FormFullSale.resx">
       <DependentUpon>FormFullSale.cs</DependentUpon>

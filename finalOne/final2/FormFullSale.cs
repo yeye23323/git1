@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
 using System.Text.RegularExpressions;
@@ -11,8 +12,13 @@ namespace test1
         private DataTable dtCustomers = new DataTable();
         private DataTable dtACUnits = new DataTable();
         private int selectedCustomerId = 0;
+        private byte[] idFrontBytes = null;
+        private byte[] idBackBytes = null;
         private int selectedItemId = 0;
         private decimal unitPrice = 0m;
+        private readonly List<ServiceFeeOption> availableServiceFees = new List<ServiceFeeOption>();
+        private List<ServiceFeeOption> selectedServiceFees = new List<ServiceFeeOption>();
+        private decimal selectedTubingFeet;
 
         public FormFullSale()
         {
@@ -21,13 +27,215 @@ namespace test1
 
         private void FormFullSale_Load(object sender, EventArgs e)
         {
+            try { DatabaseHelper.EnsureEnterpriseSchema(); } catch { }
             dtpContractDate.Value = DateTime.Now;
+            LoadValidIDTypes();
+            LoadServiceAreas();
+            LoadServiceFees();
+            LoadWarrantyTemplates();
             LoadCustomers();
             LoadBrandFilter();
             LoadAvailableACUnits();
             LoadPaymentMethods();
             LoadTechnicians();
             cmbPaymentMethod_SelectedIndexChanged(null, null);
+            UpdateTotalDueLabel();
+        }
+
+        private sealed class AreaOption
+        {
+            public string AreaLabel { get; set; }
+            public decimal DeliveryFee { get; set; }
+            public override string ToString() => DeliveryFee > 0 ? $"{AreaLabel} (+₱{DeliveryFee:N2})" : AreaLabel;
+        }
+
+        private sealed class WarrantyOption
+        {
+            public string Summary { get; set; }
+            public string Display { get; set; }
+            public override string ToString() => Display;
+        }
+
+        private void LoadValidIDTypes()
+        {
+            cmbIdType.Items.Clear();
+            cmbIdType.Items.Add("-- ID Type --");
+            try
+            {
+                using (var conn = DatabaseHelper.GetConnection())
+                {
+                    conn.Open();
+                    using (var cmd = new SqlCommand("SELECT IDTypeName FROM ValidIDTypes WHERE IsActive = 1 ORDER BY IDTypeName", conn))
+                    using (var r = cmd.ExecuteReader())
+                    {
+                        while (r.Read()) cmbIdType.Items.Add(r["IDTypeName"].ToString());
+                    }
+                }
+            }
+            catch { }
+            cmbIdType.SelectedIndex = 0;
+        }
+
+        private void LoadServiceAreas()
+        {
+            cmbServiceArea.Items.Clear();
+            cmbServiceArea.Items.Add(new AreaOption { AreaLabel = "-- (Unspecified Area) --", DeliveryFee = 0m });
+            try
+            {
+                using (var conn = DatabaseHelper.GetConnection())
+                {
+                    conn.Open();
+                    using (var cmd = new SqlCommand("SELECT AreaName + ', ' + CityMunicipality AS AreaLabel, DeliveryFee FROM ServiceAreas WHERE IsActive = 1 ORDER BY CityMunicipality, AreaName", conn))
+                    using (var r = cmd.ExecuteReader())
+                    {
+                        while (r.Read())
+                        {
+                            cmbServiceArea.Items.Add(new AreaOption
+                            {
+                                AreaLabel = r["AreaLabel"].ToString(),
+                                DeliveryFee = r["DeliveryFee"] == DBNull.Value ? 0m : Convert.ToDecimal(r["DeliveryFee"])
+                            });
+                        }
+                    }
+                }
+            }
+            catch { }
+            cmbServiceArea.SelectedIndex = 0;
+        }
+
+        private void LoadServiceFees()
+        {
+            availableServiceFees.Clear();
+            try
+            {
+                using (var conn = DatabaseHelper.GetConnection())
+                {
+                    conn.Open();
+                    using (var cmd = new SqlCommand("SELECT ServiceName, DefaultAmount, UnitLabel FROM ServiceFees WHERE IsActive = 1 ORDER BY DefaultAmount, ServiceName", conn))
+                    using (var r = cmd.ExecuteReader())
+                    {
+                        while (r.Read())
+                        {
+                            availableServiceFees.Add(new ServiceFeeOption
+                            {
+                                Name = r["ServiceName"].ToString(),
+                                UnitAmount = r["DefaultAmount"] == DBNull.Value ? 0m : Convert.ToDecimal(r["DefaultAmount"]),
+                                UnitLabel = r["UnitLabel"] == DBNull.Value ? "per job" : r["UnitLabel"].ToString()
+                            });
+                        }
+                    }
+                }
+            }
+            catch { }
+
+            if (availableServiceFees.Count == 0)
+                availableServiceFees.Add(new ServiceFeeOption { Name = "Free Standard Installation", UnitAmount = 0m, UnitLabel = "per unit" });
+
+            selectedServiceFees.Clear();
+            foreach (ServiceFeeOption option in availableServiceFees)
+            {
+                if (option.IsInstallation)
+                {
+                    selectedServiceFees.Add(option);
+                    break;
+                }
+            }
+            selectedTubingFeet = 0m;
+            UpdateServiceFeeButtonText();
+        }
+
+        private void LoadWarrantyTemplates()
+        {
+            cmbWarranty.Items.Clear();
+            cmbWarranty.Items.Add(new WarrantyOption { Display = "-- (No Warranty Template) --", Summary = "" });
+            try
+            {
+                using (var conn = DatabaseHelper.GetConnection())
+                {
+                    conn.Open();
+                    using (var cmd = new SqlCommand("SELECT TemplateName, PartsServiceMonths, CompressorMonths, Description FROM WarrantyTemplates WHERE IsActive = 1 ORDER BY TemplateName", conn))
+                    using (var r = cmd.ExecuteReader())
+                    {
+                        while (r.Read())
+                        {
+                            string tName = r["TemplateName"].ToString();
+                            string desc = r["Description"]?.ToString();
+                            string summary = !string.IsNullOrWhiteSpace(desc)
+                                ? $"{tName}: {desc}"
+                                : $"{tName} ({r["PartsServiceMonths"]}mo Parts / {r["CompressorMonths"]}mo Compressor)";
+                            cmbWarranty.Items.Add(new WarrantyOption { Display = tName, Summary = summary });
+                        }
+                    }
+                }
+            }
+            catch { }
+            cmbWarranty.SelectedIndex = cmbWarranty.Items.Count > 1 ? 1 : 0;
+        }
+
+        private decimal GetSelectedServiceFeeAmount()
+        {
+            return ServiceFeeSelectionDialog.CalculateTotal(selectedServiceFees, selectedTubingFeet);
+        }
+
+        private decimal GetSelectedExtraFees()
+        {
+            decimal areaFee = cmbServiceArea.SelectedItem is AreaOption a ? a.DeliveryFee : 0m;
+            return GetSelectedServiceFeeAmount() + areaFee;
+        }
+
+        private void UpdateServiceFeeButtonText()
+        {
+            btnSelectServiceFees.Text = "Choose Fees (₱" + GetSelectedServiceFeeAmount().ToString("N2") + ")";
+        }
+
+        private void btnSelectServiceFees_Click(object sender, EventArgs e)
+        {
+            using (var dialog = new ServiceFeeSelectionDialog(availableServiceFees, selectedServiceFees, selectedTubingFeet))
+            {
+                if (dialog.ShowDialog(this) != DialogResult.OK) return;
+                selectedServiceFees = dialog.SelectedFees;
+                selectedTubingFeet = dialog.TubingFeet;
+            }
+            UpdateServiceFeeButtonText();
+            UpdateTotalDueLabel();
+        }
+
+        private string GetInstallationNotesWithFeeBreakdown()
+        {
+            return ServiceFeeSelectionDialog.ComposeInstallationNotes(txtInstallationNotes.Text, selectedServiceFees, selectedTubingFeet);
+        }
+
+        private decimal GetTotalDue()
+        {
+            return unitPrice <= 0m ? 0m : unitPrice + GetSelectedExtraFees();
+        }
+
+        private void UpdateTotalDueLabel()
+        {
+            decimal installationFee = GetSelectedServiceFeeAmount();
+            decimal deliveryFee = cmbServiceArea.SelectedItem is AreaOption area ? area.DeliveryFee : 0m;
+            string feeBreakdown = ServiceFeeSelectionDialog.FormatBreakdown(selectedServiceFees, selectedTubingFeet);
+            decimal totalDue = GetTotalDue();
+
+            lblTotalDueDisplay.Text = "₱" + totalDue.ToString("N2");
+            if (unitPrice <= 0m)
+            {
+                lblCalculationBreakdown.Text = "Select a unit to see its price, fees, and cash payment total.";
+                return;
+            }
+
+            lblCalculationBreakdown.Text =
+                $"Unit selling price: ₱{unitPrice:N2}\r\n" +
+                $"Installation / add-on fees: + ₱{installationFee:N2}\r\n" +
+                (string.IsNullOrWhiteSpace(feeBreakdown) ? "  None selected\r\n" : feeBreakdown + "\r\n") +
+                $"Delivery / service area fee: + ₱{deliveryFee:N2}\r\n" +
+                $"Total cash payment: ₱{totalDue:N2}\r\n\r\n" +
+                "No installment interest applies to a full-payment sale.";
+        }
+
+        private void cmbServiceArea_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            UpdateTotalDueLabel();
         }
 
         private void LoadTechnicians()
@@ -39,7 +247,7 @@ namespace test1
                     conn.Open();
                     cmbTechnician.Items.Clear();
                     cmbTechnician.Items.Add("-- (Unassigned) --");
-                    using (SqlCommand cmd = new SqlCommand("SELECT FullName FROM Users WHERE Role = 'Technician' ORDER BY FullName", conn))
+                    using (SqlCommand cmd = new SqlCommand("SELECT FullName FROM Technicians WHERE IsActive = 1 ORDER BY FullName", conn))
                     using (SqlDataReader r = cmd.ExecuteReader())
                     {
                         while (r.Read())
@@ -65,9 +273,8 @@ namespace test1
                 using (SqlConnection conn = DatabaseHelper.GetConnection())
                 {
                     conn.Open();
-                    string query = @"SELECT CustomerID, FullName, ContactNumber, InstallationAddress, ValidIDInfo
+                    string query = @"SELECT CustomerID, FullName, ContactNumber, Email, InstallationAddress, ValidIDType, ValidIDInfo, ServiceArea
                                      FROM Customers
-                                     WHERE CustomerStatus <> 'Blacklisted'
                                      ORDER BY FullName ASC";
 
                     using (SqlCommand cmd = new SqlCommand(query, conn))
@@ -101,7 +308,19 @@ namespace test1
                 using (SqlConnection conn = DatabaseHelper.GetConnection())
                 {
                     conn.Open();
-                    string query = @"SELECT DISTINCT Brand FROM Inventory WHERE StockQty > 0 ORDER BY Brand";
+                    string query = @"SELECT DISTINCT inv.Brand
+                                     FROM Inventory inv
+                                     CROSS APPLY
+                                     (
+                                         SELECT COUNT(*) AS ReservedQty
+                                         FROM SalesContracts sc
+                                         WHERE sc.ItemID = inv.ItemID
+                                           AND sc.InstallationStatus = 'Pending Installation'
+                                     ) reservations
+                                     WHERE inv.StockQty > reservations.ReservedQty
+                                       AND inv.IsSellingPriceApproved = 1
+                                       AND inv.ConditionStatus IN ('New', 'Used - Inspected', 'Refurbished', 'Repossessed / Second-Hand', 'Repossessed / Refurbished')
+                                     ORDER BY inv.Brand";
                     using (SqlCommand cmd = new SqlCommand(query, conn))
                     {
                         SqlDataAdapter da = new SqlDataAdapter(cmd);
@@ -142,12 +361,22 @@ namespace test1
                 using (SqlConnection conn = DatabaseHelper.GetConnection())
                 {
                     conn.Open();
-                    string query = @"SELECT ItemID, Brand, Model, UnitType, Horsepower, InverterStatus,
-                                            SerialNumber, ISNULL(NULLIF(CashPrice, 0), InstallmentPrice) AS SalePrice, StockQty
-                                     FROM Inventory
-                                     WHERE StockQty > 0";
+                    string query = @"SELECT inv.ItemID, inv.Brand, inv.Model, inv.UnitType, inv.Horsepower, inv.InverterStatus,
+                                                   inv.ConditionStatus, inv.SerialNumber, ISNULL(inv.CashPrice, 0) AS SalePrice, inv.StockQty,
+                                                   inv.StockQty - reservations.ReservedQty AS AvailableQty
+                                            FROM Inventory inv
+                                            CROSS APPLY
+                                            (
+                                                SELECT COUNT(*) AS ReservedQty
+                                                FROM SalesContracts sc
+                                                WHERE sc.ItemID = inv.ItemID
+                                                  AND sc.InstallationStatus = 'Pending Installation'
+                                            ) reservations
+                                                                    WHERE inv.StockQty > reservations.ReservedQty
+                                                                      AND inv.IsSellingPriceApproved = 1
+                                                                      AND inv.ConditionStatus IN ('New', 'Used - Inspected', 'Refurbished', 'Repossessed / Second-Hand', 'Repossessed / Refurbished')";
 
-                    if (!string.IsNullOrWhiteSpace(brandFilter))
+                                            if (!string.IsNullOrWhiteSpace(brandFilter))
                     {
                         query += " AND Brand = @Brand";
                     }
@@ -168,8 +397,11 @@ namespace test1
                         cmbSelectACUnit.Items.Clear();
                         foreach (DataRow row in dtACUnits.Rows)
                         {
-                            string display = string.Format("{0} {1} ({2} {3}) - [Stock: {4}]",
-                                row["Brand"], row["Model"], row["Horsepower"], row["UnitType"], row["StockQty"]);
+                            string condition = row["ConditionStatus"]?.ToString();
+                            string conditionLabel = condition == "Repossessed / Second-Hand" ? " [SECOND-HAND]" :
+                                condition == "Repossessed / Refurbished" ? " [REPOSSESSED / REFURBISHED]" : "";
+                            string display = string.Format("{0} {1}{2} ({3} {4}) - [Available: {5}]",
+                                row["Brand"], row["Model"], conditionLabel, row["Horsepower"], row["UnitType"], row["AvailableQty"]);
                             cmbSelectACUnit.Items.Add(display);
                         }
 
@@ -239,25 +471,44 @@ namespace test1
             }
         }
 
+        private void btnIdPhotos_Click(object sender, EventArgs e)
+        {
+            bool allowEdit = selectedCustomerId <= 0;
+            string idType = cmbIdType.SelectedIndex > 0 ? cmbIdType.SelectedItem.ToString() : "Unspecified";
+            string title = allowEdit
+                ? "Upload Valid ID Photos (Front & Back)"
+                : $"Valid ID Photos — {txtCustomerName.Text.Trim()}";
+            if (CustomerIdPhotoHelper.ShowUploadOrEditDialog(this, title, $"ID Type: {idType}", ref idFrontBytes, ref idBackBytes, allowEdit))
+            {
+                btnIdPhotos.Text = CustomerIdPhotoHelper.GetUploadButtonText(idFrontBytes, idBackBytes, readOnly: !allowEdit);
+            }
+        }
+
         private void cmbCustomerList_SelectedIndexChanged(object sender, EventArgs e)
         {
             if (cmbCustomerList.SelectedIndex <= 0)
             {
                 selectedCustomerId = 0;
+                idFrontBytes = null;
+                idBackBytes = null;
                 txtCustomerName.Clear();
                 txtContactNumber.Clear();
+                txtEmail.Clear();
                 txtAddress.Clear();
-                txtValidID.Clear();
 
                 txtCustomerName.ReadOnly = false;
                 txtContactNumber.ReadOnly = false;
+                txtEmail.ReadOnly = false;
                 txtAddress.ReadOnly = false;
-                txtValidID.ReadOnly = false;
+                cmbIdType.Enabled = true;
+                cmbIdType.SelectedIndex = 0;
+                cmbServiceArea.SelectedIndex = 0;
+                btnIdPhotos.Text = CustomerIdPhotoHelper.GetUploadButtonText(null, null, readOnly: false);
 
                 txtCustomerName.BackColor = System.Drawing.SystemColors.Window;
                 txtContactNumber.BackColor = System.Drawing.SystemColors.Window;
+                txtEmail.BackColor = System.Drawing.SystemColors.Window;
                 txtAddress.BackColor = System.Drawing.SystemColors.Window;
-                txtValidID.BackColor = System.Drawing.SystemColors.Window;
             }
             else
             {
@@ -268,19 +519,59 @@ namespace test1
                     selectedCustomerId = Convert.ToInt32(row["CustomerID"]);
                     txtCustomerName.Text = row["FullName"].ToString();
                     txtContactNumber.Text = row["ContactNumber"].ToString();
+                    txtEmail.Text = row["Email"] == DBNull.Value ? "" : row["Email"].ToString();
                     txtAddress.Text = row["InstallationAddress"].ToString();
-                    txtValidID.Text = row["ValidIDInfo"].ToString();
+
+                    idFrontBytes = null;
+                    idBackBytes = null;
+                    try
+                    {
+                        using (var conn = DatabaseHelper.GetConnection())
+                        {
+                            conn.Open();
+                            using (var cmd = new SqlCommand("SELECT ValidIDFront, ValidIDBack FROM Customers WHERE CustomerID = @ID", conn))
+                            {
+                                cmd.Parameters.AddWithValue("@ID", selectedCustomerId);
+                                using (var r = cmd.ExecuteReader())
+                                {
+                                    if (r.Read())
+                                    {
+                                        idFrontBytes = r["ValidIDFront"] == DBNull.Value ? null : (byte[])r["ValidIDFront"];
+                                        idBackBytes = r["ValidIDBack"] == DBNull.Value ? null : (byte[])r["ValidIDBack"];
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    catch { }
+
+                    string storedType = row["ValidIDType"] == DBNull.Value ? "" : row["ValidIDType"].ToString();
+                    int typeIdx = !string.IsNullOrWhiteSpace(storedType) ? cmbIdType.FindStringExact(storedType) : 0;
+                    cmbIdType.SelectedIndex = typeIdx >= 0 ? typeIdx : 0;
+                    btnIdPhotos.Text = CustomerIdPhotoHelper.GetUploadButtonText(idFrontBytes, idBackBytes, readOnly: true);
+
+                    string area = row["ServiceArea"]?.ToString() ?? "";
+                    cmbServiceArea.SelectedIndex = 0;
+                    for (int i = 1; i < cmbServiceArea.Items.Count; i++)
+                    {
+                        if (cmbServiceArea.Items[i] is AreaOption ao && ao.AreaLabel.Equals(area, StringComparison.OrdinalIgnoreCase))
+                        {
+                            cmbServiceArea.SelectedIndex = i;
+                            break;
+                        }
+                    }
 
                     txtCustomerName.ReadOnly = true;
                     txtContactNumber.ReadOnly = true;
+                    txtEmail.ReadOnly = true;
                     txtAddress.ReadOnly = true;
-                    txtValidID.ReadOnly = true;
+                    cmbIdType.Enabled = false;
 
                     System.Drawing.Color locked = System.Drawing.Color.FromArgb(235, 235, 235);
                     txtCustomerName.BackColor = locked;
                     txtContactNumber.BackColor = locked;
+                    txtEmail.BackColor = locked;
                     txtAddress.BackColor = locked;
-                    txtValidID.BackColor = locked;
                 }
             }
         }
@@ -297,7 +588,7 @@ namespace test1
 
                 unitPrice = Convert.ToDecimal(row["SalePrice"]);
                 lblPriceDisplay.Text = "₱" + unitPrice.ToString("N2");
-                lblTotalDueDisplay.Text = "₱" + unitPrice.ToString("N2");
+                UpdateTotalDueLabel();
             }
         }
 
@@ -348,6 +639,15 @@ namespace test1
                 ? "CASH-" + DateTime.Now.ToString("yyyyMMddHHmmss")
                 : (string.IsNullOrWhiteSpace(txtReceiptRef.Text) ? "REF-" + DateTime.Now.ToString("yyyyMMddHHmmss") : txtReceiptRef.Text.Trim());
 
+            decimal extraFees = GetSelectedExtraFees();
+            decimal totalDue = GetTotalDue();
+            string installationNotes = GetInstallationNotesWithFeeBreakdown();
+            string serviceArea = cmbServiceArea.SelectedIndex > 0 && cmbServiceArea.SelectedItem is AreaOption ao ? ao.AreaLabel : null;
+            string warrantyTerms = cmbWarranty.SelectedItem is WarrantyOption wo && !string.IsNullOrWhiteSpace(wo.Summary) ? wo.Summary : null;
+            string validIdType = cmbIdType.Enabled && cmbIdType.SelectedIndex > 0 ? cmbIdType.SelectedItem.ToString() : null;
+            string combinedValidId = CustomerIdPhotoHelper.BuildIdSummary(validIdType, idFrontBytes, idBackBytes);
+            string custEmail = txtEmail.Text.Trim();
+
             try
             {
                 using (SqlConnection conn = DatabaseHelper.GetConnection())
@@ -357,20 +657,82 @@ namespace test1
                     {
                         try
                         {
+                            bool productFound = false;
+                            bool isPriceApproved = false;
+                            bool hasCashPrice = false;
+                            bool isSellableCondition = false;
+                            int availableStock = 0;
+                            decimal currentCashPrice = 0m;
+                            using (SqlCommand cmdPrice = new SqlCommand(@"SELECT inv.CashPrice, inv.IsSellingPriceApproved, inv.ConditionStatus,
+                                                                                inv.StockQty - reservations.ReservedQty AS AvailableStock
+                                                                         FROM Inventory inv WITH (UPDLOCK, HOLDLOCK)
+                                                                         CROSS APPLY
+                                                                         (
+                                                                             SELECT COUNT(*) AS ReservedQty
+                                                                             FROM SalesContracts sc
+                                                                             WHERE sc.ItemID = inv.ItemID
+                                                                               AND sc.InstallationStatus = 'Pending Installation'
+                                                                         ) reservations
+                                                                         WHERE inv.ItemID = @ItemID", conn, trans))
+                            {
+                                cmdPrice.Parameters.AddWithValue("@ItemID", selectedItemId);
+                                using (SqlDataReader priceReader = cmdPrice.ExecuteReader())
+                                {
+                                    if (priceReader.Read())
+                                    {
+                                        productFound = true;
+                                        availableStock = Convert.ToInt32(priceReader["AvailableStock"]);
+                                        isPriceApproved = Convert.ToBoolean(priceReader["IsSellingPriceApproved"]);
+                                        string conditionStatus = priceReader["ConditionStatus"]?.ToString();
+                                        isSellableCondition = conditionStatus == "New" || conditionStatus == "Used - Inspected" || conditionStatus == "Refurbished" || conditionStatus == "Repossessed / Second-Hand" || conditionStatus == "Repossessed / Refurbished";
+                                        hasCashPrice = priceReader["CashPrice"] != DBNull.Value;
+                                        if (hasCashPrice)
+                                            currentCashPrice = Convert.ToDecimal(priceReader["CashPrice"]);
+                                    }
+                                }
+                            }
+
+                            if (!productFound || availableStock <= 0)
+                            {
+                                trans.Rollback();
+                                MessageBox.Show("This product has no unreserved stock available. Another sale may have reserved the remaining unit(s).", "Stock Unavailable", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                                return;
+                            }
+                            if (!isPriceApproved || !isSellableCondition || !hasCashPrice || currentCashPrice <= 0m)
+                            {
+                                trans.Rollback();
+                                MessageBox.Show("This product is pending administrator Selling Price approval and cannot be sold.", "Approval Required", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                                return;
+                            }
+                            if (currentCashPrice != unitPrice)
+                            {
+                                unitPrice = currentCashPrice;
+                                lblPriceDisplay.Text = "₱" + unitPrice.ToString("N2");
+                                UpdateTotalDueLabel();
+                                trans.Rollback();
+                                MessageBox.Show("The Selling Price changed while this sale was being prepared. Review the updated total and save again.", "Price Changed", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                                return;
+                            }
+
                             // 1. Ensure Customer exists
                             int customerId = selectedCustomerId;
                             if (customerId <= 0)
                             {
-                                string insertCust = @"INSERT INTO Customers (FullName, ContactNumber, InstallationAddress, ValidIDInfo, DateRegistered, CustomerStatus)
+                                string insertCust = @"INSERT INTO Customers (FullName, ContactNumber, Email, InstallationAddress, ValidIDType, ValidIDInfo, ValidIDFront, ValidIDBack, ServiceArea, DateRegistered, CustomerStatus)
                                                      OUTPUT INSERTED.CustomerID
-                                                     VALUES (@FullName, @ContactNumber, @InstallationAddress, @ValidIDInfo, GETDATE(), 'Active')";
+                                                     VALUES (@FullName, @ContactNumber, @Email, @InstallationAddress, @ValidIDType, @ValidIDInfo, @ValidIDFront, @ValidIDBack, @ServiceArea, GETDATE(), 'Active')";
 
                                 using (SqlCommand cmdCust = new SqlCommand(insertCust, conn, trans))
                                 {
                                     cmdCust.Parameters.AddWithValue("@FullName", txtCustomerName.Text.Trim());
                                     cmdCust.Parameters.AddWithValue("@ContactNumber", txtContactNumber.Text.Trim());
+                                    cmdCust.Parameters.AddWithValue("@Email", string.IsNullOrWhiteSpace(custEmail) ? (object)DBNull.Value : custEmail);
                                     cmdCust.Parameters.AddWithValue("@InstallationAddress", string.IsNullOrWhiteSpace(txtAddress.Text) ? (object)DBNull.Value : txtAddress.Text.Trim());
-                                    cmdCust.Parameters.AddWithValue("@ValidIDInfo", string.IsNullOrWhiteSpace(txtValidID.Text) ? (object)DBNull.Value : txtValidID.Text.Trim());
+                                    cmdCust.Parameters.AddWithValue("@ValidIDType", string.IsNullOrWhiteSpace(validIdType) ? (object)DBNull.Value : validIdType);
+                                    cmdCust.Parameters.AddWithValue("@ValidIDInfo", string.IsNullOrWhiteSpace(combinedValidId) ? (object)DBNull.Value : combinedValidId);
+                                    cmdCust.Parameters.Add("@ValidIDFront", SqlDbType.VarBinary, -1).Value = (object)idFrontBytes ?? DBNull.Value;
+                                    cmdCust.Parameters.Add("@ValidIDBack", SqlDbType.VarBinary, -1).Value = (object)idBackBytes ?? DBNull.Value;
+                                    cmdCust.Parameters.AddWithValue("@ServiceArea", string.IsNullOrWhiteSpace(serviceArea) ? (object)DBNull.Value : serviceArea);
                                     customerId = (int)cmdCust.ExecuteScalar();
                                 }
                             }
@@ -381,10 +743,10 @@ namespace test1
                                 : null;
 
                             string insertContract = @"INSERT INTO SalesContracts
-                                                     (CustomerID, ItemID, ContractDate, TotalAmount, DownPayment, RemainingBalance, TermsMonths, MonthlyAmortization, ContractStatus, InstallationNotes, AssignedTechnician, CreatedAt, InstallationStatus)
+                                                     (CustomerID, ItemID, ContractDate, TotalAmount, DownPayment, RemainingBalance, TermsMonths, MonthlyAmortization, ContractStatus, InstallationNotes, AssignedTechnician, WarrantyTerms, ServiceFeeAmount, ServiceArea, CreatedAt, InstallationStatus)
                                                      OUTPUT INSERTED.ContractID
                                                      VALUES
-                                                     (@CustomerID, @ItemID, @ContractDate, @TotalAmount, @TotalAmount, 0.00, 0, 0.00, 'Completed', @InstallationNotes, @AssignedTechnician, GETDATE(), 'Pending Installation')";
+                                                     (@CustomerID, @ItemID, @ContractDate, @TotalAmount, @TotalAmount, 0.00, 0, 0.00, 'Completed', @InstallationNotes, @AssignedTechnician, @WarrantyTerms, @ServiceFeeAmount, @ServiceArea, GETDATE(), 'Pending Installation')";
 
                             int contractId = 0;
                             using (SqlCommand cmdContract = new SqlCommand(insertContract, conn, trans))
@@ -392,9 +754,12 @@ namespace test1
                                 cmdContract.Parameters.AddWithValue("@CustomerID", customerId);
                                 cmdContract.Parameters.AddWithValue("@ItemID", selectedItemId);
                                 cmdContract.Parameters.AddWithValue("@ContractDate", dtpContractDate.Value.Date);
-                                cmdContract.Parameters.AddWithValue("@TotalAmount", unitPrice);
-                                cmdContract.Parameters.AddWithValue("@InstallationNotes", string.IsNullOrWhiteSpace(txtInstallationNotes.Text) ? (object)DBNull.Value : txtInstallationNotes.Text.Trim());
+                                cmdContract.Parameters.AddWithValue("@TotalAmount", totalDue);
+                                cmdContract.Parameters.AddWithValue("@InstallationNotes", string.IsNullOrWhiteSpace(installationNotes) ? (object)DBNull.Value : installationNotes);
                                 cmdContract.Parameters.AddWithValue("@AssignedTechnician", string.IsNullOrWhiteSpace(assignedTech) ? (object)DBNull.Value : assignedTech);
+                                cmdContract.Parameters.AddWithValue("@WarrantyTerms", string.IsNullOrWhiteSpace(warrantyTerms) ? (object)DBNull.Value : warrantyTerms);
+                                cmdContract.Parameters.AddWithValue("@ServiceFeeAmount", extraFees);
+                                cmdContract.Parameters.AddWithValue("@ServiceArea", string.IsNullOrWhiteSpace(serviceArea) ? (object)DBNull.Value : serviceArea);
                                 contractId = (int)cmdContract.ExecuteScalar();
                             }
 
@@ -405,7 +770,7 @@ namespace test1
                             using (SqlCommand cmdPay = new SqlCommand(insertPay, conn, trans))
                             {
                                 cmdPay.Parameters.AddWithValue("@ContractID", contractId);
-                                cmdPay.Parameters.AddWithValue("@Amount", unitPrice);
+                                cmdPay.Parameters.AddWithValue("@Amount", totalDue);
                                 cmdPay.Parameters.AddWithValue("@PaymentMethod", paymentMethod);
                                 cmdPay.Parameters.AddWithValue("@ReferenceReceipt", receiptRef);
                                 cmdPay.Parameters.AddWithValue("@ReceivedBy", UserSession.FullName ?? "Staff");
@@ -416,7 +781,7 @@ namespace test1
 
                             MessageBox.Show(
                                 string.Format("Full Payment Sale #{0} completed!\n\nCustomer: {1}\nTotal Paid: ₱{2:N2}\nMethod: {3}\nRef #: {4}\n\nRecorded in Transaction Log and queued in 'Installations & Stock Issue'.",
-                                    contractId, txtCustomerName.Text.Trim(), unitPrice, paymentMethod, receiptRef),
+                                    contractId, txtCustomerName.Text.Trim(), totalDue, paymentMethod, receiptRef),
                                 "Full Payment Completed", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
                             txtInstallationNotes.Clear();

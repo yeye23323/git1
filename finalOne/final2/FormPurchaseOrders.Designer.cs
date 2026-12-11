@@ -43,13 +43,13 @@ namespace test1
             this.colACUnit = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colQty = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colQtyReceived = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            this.colVariance = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colCost = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colTotal = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colDate = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colStatus = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colReceived = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.pnlPOActions = new System.Windows.Forms.Panel();
+            this.btnCancelPO = new System.Windows.Forms.Button();
             this.btnExcel = new System.Windows.Forms.Button();
             this.btnReceiveGoods = new System.Windows.Forms.Button();
             this.pnlTop.SuspendLayout();
@@ -330,7 +330,7 @@ namespace test1
             this.grpPOHistory.Size = new System.Drawing.Size(844, 640);
             this.grpPOHistory.TabIndex = 2;
             this.grpPOHistory.TabStop = false;
-            this.grpPOHistory.Text = "Step 2: Purchase Orders & Goods Receipt (Stock Arrival)";
+            this.grpPOHistory.Text = "Step 2: Purchase Orders && Goods Receipt (Stock Arrival)";
             // 
             // dgvPOs
             // 
@@ -346,7 +346,6 @@ namespace test1
             this.colACUnit,
             this.colQty,
             this.colQtyReceived,
-            this.colVariance,
             this.colCost,
             this.colTotal,
             this.colDate,
@@ -409,14 +408,6 @@ namespace test1
             this.colQtyReceived.Name = "colQtyReceived";
             this.colQtyReceived.ReadOnly = true;
             // 
-            // colVariance
-            // 
-            this.colVariance.FillWeight = 55F;
-            this.colVariance.HeaderText = "Variance";
-            this.colVariance.MinimumWidth = 6;
-            this.colVariance.Name = "colVariance";
-            this.colVariance.ReadOnly = true;
-            // 
             // colCost
             // 
             this.colCost.FillWeight = 70F;
@@ -458,6 +449,7 @@ namespace test1
             // 
             // pnlPOActions
             // 
+            this.pnlPOActions.Controls.Add(this.btnCancelPO);
             this.pnlPOActions.Controls.Add(this.btnExcel);
             this.pnlPOActions.Controls.Add(this.btnReceiveGoods);
             this.pnlPOActions.Dock = System.Windows.Forms.DockStyle.Bottom;
@@ -478,24 +470,42 @@ namespace test1
             this.btnExcel.Location = new System.Drawing.Point(16, 12);
             this.btnExcel.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
             this.btnExcel.Name = "btnExcel";
-            this.btnExcel.Size = new System.Drawing.Size(240, 49);
+            this.btnExcel.Size = new System.Drawing.Size(155, 49);
             this.btnExcel.TabIndex = 1;
             this.btnExcel.Text = "Export Excel";
             this.btnExcel.UseVisualStyleBackColor = false;
             this.btnExcel.Click += new System.EventHandler(this.btnExcel_Click);
             // 
+            // btnCancelPO
+            // 
+            this.btnCancelPO.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
+            this.btnCancelPO.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(185)))), ((int)(((byte)(28)))), ((int)(((byte)(28)))));
+            this.btnCancelPO.FlatAppearance.BorderSize = 0;
+            this.btnCancelPO.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnCancelPO.Font = new System.Drawing.Font("Segoe UI Semibold", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnCancelPO.ForeColor = System.Drawing.Color.White;
+            this.btnCancelPO.Location = new System.Drawing.Point(181, 12);
+            this.btnCancelPO.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
+            this.btnCancelPO.Name = "btnCancelPO";
+            this.btnCancelPO.Size = new System.Drawing.Size(140, 49);
+            this.btnCancelPO.TabIndex = 2;
+            this.btnCancelPO.Text = "Cancel PO";
+            this.btnCancelPO.UseVisualStyleBackColor = false;
+            this.btnCancelPO.Click += new System.EventHandler(this.btnCancelPO_Click);
+            // 
             // btnReceiveGoods
             // 
-            this.btnReceiveGoods.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
+            this.btnReceiveGoods.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left) 
+            | System.Windows.Forms.AnchorStyles.Right)));
             this.btnReceiveGoods.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(21)))), ((int)(((byte)(128)))), ((int)(((byte)(61)))));
             this.btnReceiveGoods.FlatAppearance.BorderSize = 0;
             this.btnReceiveGoods.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnReceiveGoods.Font = new System.Drawing.Font("Segoe UI Semibold", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.btnReceiveGoods.ForeColor = System.Drawing.Color.White;
-            this.btnReceiveGoods.Location = new System.Drawing.Point(273, 12);
+            this.btnReceiveGoods.Location = new System.Drawing.Point(331, 12);
             this.btnReceiveGoods.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
             this.btnReceiveGoods.Name = "btnReceiveGoods";
-            this.btnReceiveGoods.Size = new System.Drawing.Size(549, 49);
+            this.btnReceiveGoods.Size = new System.Drawing.Size(491, 49);
             this.btnReceiveGoods.TabIndex = 0;
             this.btnReceiveGoods.Text = "📥  Confirm Delivery Arrival and Update Stock (Goods Receipt)";
             this.btnReceiveGoods.UseVisualStyleBackColor = false;
@@ -556,7 +566,6 @@ namespace test1
         private System.Windows.Forms.DataGridViewTextBoxColumn colACUnit;
         private System.Windows.Forms.DataGridViewTextBoxColumn colQty;
         private System.Windows.Forms.DataGridViewTextBoxColumn colQtyReceived;
-        private System.Windows.Forms.DataGridViewTextBoxColumn colVariance;
         private System.Windows.Forms.DataGridViewTextBoxColumn colCost;
         private System.Windows.Forms.DataGridViewTextBoxColumn colTotal;
         private System.Windows.Forms.DataGridViewTextBoxColumn colDate;
@@ -565,5 +574,6 @@ namespace test1
         private System.Windows.Forms.Button btnAddToCart;
         private System.Windows.Forms.Button btnViewCart;
         private System.Windows.Forms.Button btnExcel;
+        private System.Windows.Forms.Button btnCancelPO;
     }
 }
