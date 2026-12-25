@@ -43,9 +43,15 @@ namespace test1
         // cian string pc
         //public static string ConnectionString = @"Server=DESKTOP-TJJ99FG\SQLEXPRESS;Database=RAC_DB;Integrated Security=True;TrustServerCertificate=True;";
         //// ren laptop
+<<<<<<< HEAD
         // public static string ConnectionString = @"Server=localhost\SQLEXPRESS01;Database=RAC_DB;Integrated Security=True;TrustServerCertificate=True;";
         // ren pc
         public static string ConnectionString = @"Server=localhost\SQLEXPRESS;Database=RAC_DB;Integrated Security=True;TrustServerCertificate=True;";
+=======
+        public static string ConnectionString = @"Server=localhost\SQLEXPRESS01;Database=RAC_DB;Integrated Security=True;TrustServerCertificate=True;";
+        // ren pc
+        // public static string ConnectionString = @"Server=localhost\SQLEXPRESS;Database=RAC_DB;Integrated Security=True;TrustServerCertificate=True;";
+>>>>>>> fe31233206ecdf69fdb87bded4ee949c55a19b76
 
         private static bool _schemaEnsured = false;
 

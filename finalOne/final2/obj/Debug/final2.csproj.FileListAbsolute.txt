@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 C:\Users\Rren Ryzene\Saved Games\skulcode\git1-main\final2\bin\Debug\final2.exe.config
 C:\Users\Rren Ryzene\Saved Games\skulcode\git1-main\final2\bin\Debug\final2.exe
 C:\Users\Rren Ryzene\Saved Games\skulcode\git1-main\final2\bin\Debug\final2.pdb
@@ -94,3 +95,27 @@ D:\codeshi\git\git1\finalOne\final2\obj\Debug\test1.FormDelinquencyManagement.re
 C:\Users\blink\AppData\Local\Microsoft\VisualStudio\CopilotCli\session-state\files\build-check\final2.exe.config
 C:\Users\blink\AppData\Local\Microsoft\VisualStudio\CopilotCli\session-state\files\build-check\final2.exe
 C:\Users\blink\AppData\Local\Microsoft\VisualStudio\CopilotCli\session-state\files\build-check\final2.pdb
+=======
+C:\Users\Rren Ryzene\Saved Games\skul\finalOne\final2\bin\Debug\final2.exe.config
+C:\Users\Rren Ryzene\Saved Games\skul\finalOne\final2\bin\Debug\final2.exe
+C:\Users\Rren Ryzene\Saved Games\skul\finalOne\final2\bin\Debug\final2.pdb
+C:\Users\Rren Ryzene\Saved Games\skul\finalOne\final2\obj\Debug\final2.csproj.AssemblyReference.cache
+C:\Users\Rren Ryzene\Saved Games\skul\finalOne\final2\obj\Debug\test1.FormCustomers.resources
+C:\Users\Rren Ryzene\Saved Games\skul\finalOne\final2\obj\Debug\test1.FormDelinquencyManagement.resources
+C:\Users\Rren Ryzene\Saved Games\skul\finalOne\final2\obj\Debug\test1.FormFullSale.resources
+C:\Users\Rren Ryzene\Saved Games\skul\finalOne\final2\obj\Debug\test1.FormInstallations.resources
+C:\Users\Rren Ryzene\Saved Games\skul\finalOne\final2\obj\Debug\test1.FormInventory.resources
+C:\Users\Rren Ryzene\Saved Games\skul\finalOne\final2\obj\Debug\test1.FormLogin.resources
+C:\Users\Rren Ryzene\Saved Games\skul\finalOne\final2\obj\Debug\test1.FormMain.resources
+C:\Users\Rren Ryzene\Saved Games\skul\finalOne\final2\obj\Debug\test1.FormMasterData.resources
+C:\Users\Rren Ryzene\Saved Games\skul\finalOne\final2\obj\Debug\test1.FormNewSale.resources
+C:\Users\Rren Ryzene\Saved Games\skul\finalOne\final2\obj\Debug\test1.FormPaymentLog.resources
+C:\Users\Rren Ryzene\Saved Games\skul\finalOne\final2\obj\Debug\test1.FormPaymentTracker.resources
+C:\Users\Rren Ryzene\Saved Games\skul\finalOne\final2\obj\Debug\test1.FormPurchaseOrders.resources
+C:\Users\Rren Ryzene\Saved Games\skul\finalOne\final2\obj\Debug\test1.FormUsers.resources
+C:\Users\Rren Ryzene\Saved Games\skul\finalOne\final2\obj\Debug\final2.Properties.Resources.resources
+C:\Users\Rren Ryzene\Saved Games\skul\finalOne\final2\obj\Debug\final2.csproj.GenerateResource.cache
+C:\Users\Rren Ryzene\Saved Games\skul\finalOne\final2\obj\Debug\final2.csproj.CoreCompileInputs.cache
+C:\Users\Rren Ryzene\Saved Games\skul\finalOne\final2\obj\Debug\final2.exe
+C:\Users\Rren Ryzene\Saved Games\skul\finalOne\final2\obj\Debug\final2.pdb
+>>>>>>> fe31233206ecdf69fdb87bded4ee949c55a19b76
